@@ -1314,3 +1314,73 @@ def driver_verify_otp(request):
             messages.error(request, "Incorrect OTP. Please try again.")
 
     return render(request, 'Driver/driver_verify_otp.html')
+
+
+
+def driver_reset_password(request):
+
+    otp_id = request.session.get('driver_reset_otp_id')
+    otp_verified = request.session.get('driver_otp_verified')
+
+    if not otp_id or not otp_verified:
+        messages.error(request, "Please verify your OTP first.")
+        return redirect('driver_forgot_password')
+
+    otp_record = DriverPasswordResetOTP.objects.filter(
+        id=otp_id,
+        is_used=False
+    ).select_related('driver__user').first()
+
+    if not otp_record:
+        request.session.pop('driver_reset_otp_id', None)
+        request.session.pop('driver_otp_verified', None)
+
+        messages.error(request, "Invalid OTP. Please request a new one.")
+        return redirect('driver_forgot_password')
+
+    if otp_record.is_expired():
+        otp_record.delete()
+
+        request.session.pop('driver_reset_otp_id', None)
+        request.session.pop('driver_otp_verified', None)
+
+        messages.error(request, "Your OTP has expired. Please request a new one.")
+        return redirect('driver_forgot_password')
+
+    if request.method == 'POST':
+
+        new_password = request.POST.get('new_password', '')
+        confirm_password = request.POST.get('confirm_password', '')
+
+        if not new_password or not confirm_password:
+            messages.error(request, "Please fill in both password fields.")
+
+        elif len(new_password) < 8:
+            messages.error(request, "Password must contain at least 8 characters.")
+
+        elif new_password != confirm_password:
+            messages.error(request, "Passwords do not match.")
+
+        else:
+
+            driver_user = otp_record.driver.user
+
+            driver_user.set_password(new_password)
+            driver_user.save()
+
+            otp_record.is_used = True
+            otp_record.save(update_fields=['is_used'])
+
+            otp_record.delete()
+
+            request.session.pop('driver_reset_otp_id', None)
+            request.session.pop('driver_otp_verified', None)
+
+            messages.success(
+                request,
+                "Your password has been reset successfully. Please log in."
+            )
+
+            return redirect('driver_login')
+
+    return render(request, 'Driver/driver_reset_password.html')

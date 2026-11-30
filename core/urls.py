@@ -28,6 +28,7 @@ urlpatterns = [
     path('driver-forgot-password/',views.driver_forgot_password,name='driver_forgot_password'),
     path('driver-dashboard/',views.driver_dashboard,name='driver_dashboard'),
     path('driver-verify-otp/',views.driver_verify_otp,name='driver_verify_otp'),
+    path('driver-reset-password/',views.driver_reset_password,name='driver_reset_password'),
     path('logout/', views.logout_view, name='logout'),
     path('driver-logout/', views.driver_logout, name='driver_logout'),
 
