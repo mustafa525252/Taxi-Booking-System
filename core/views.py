@@ -1187,6 +1187,7 @@ def driver_logout(request):
 
 
 
+
 def driver_forgot_password(request):
 
     if request.method == 'POST':
@@ -1205,23 +1206,19 @@ def driver_forgot_password(request):
 
             if driver:
 
-                # Delete previous unused OTPs for this driver
                 DriverPasswordResetOTP.objects.filter(
                     driver=driver,
                     is_used=False
                 ).delete()
 
-                # Generate 6-digit OTP
                 otp = str(secrets.randbelow(900000) + 100000)
 
-                # Save OTP with 5-minute expiry
                 otp_record = DriverPasswordResetOTP.objects.create(
                     driver=driver,
                     otp_code=otp,
                     expires_at=timezone.now() + timedelta(minutes=5)
                 )
 
-                # Send OTP to driver's email
                 try:
                     send_mail(
                         subject='TaxiBook Driver Password Reset OTP',
@@ -1236,22 +1233,25 @@ def driver_forgot_password(request):
                         fail_silently=False
                     )
 
-                    request.session['driver_reset_otp_id'] = otp_record.id
-
-                    messages.success(
-                        request,
-                        "OTP has been sent to your registered email address."
-                    )
-
-                    return redirect('driver_verify_otp')
-
-                except Exception:
+                except Exception as e:
                     otp_record.delete()
+                    print("Driver OTP Email Error:", e)
 
                     messages.error(
                         request,
                         "Unable to send OTP. Please try again later."
                     )
+
+                    return redirect('driver_forgot_password')
+
+                request.session['driver_reset_otp_id'] = otp_record.id
+
+                messages.success(
+                    request,
+                    "OTP has been sent to your registered email address."
+                )
+
+                return redirect('driver_verify_otp')
 
             else:
                 messages.error(
@@ -1260,3 +1260,57 @@ def driver_forgot_password(request):
                 )
 
     return render(request, 'Driver/driver_forgot_password.html')
+
+
+
+def driver_verify_otp(request):
+
+    otp_id = request.session.get('driver_reset_otp_id')
+
+    if not otp_id:
+        messages.error(request, "Please request a new OTP.")
+        return redirect('driver_forgot_password')
+
+    otp_record = DriverPasswordResetOTP.objects.filter(
+        id=otp_id,
+        is_used=False
+    ).select_related('driver__user').first()
+
+    if not otp_record:
+        request.session.pop('driver_reset_otp_id', None)
+        messages.error(request, "Invalid or expired OTP. Please request a new one.")
+        return redirect('driver_forgot_password')
+
+    if otp_record.is_expired():
+        otp_record.delete()
+        request.session.pop('driver_reset_otp_id', None)
+        messages.error(request, "OTP has expired. Please request a new one.")
+        return redirect('driver_forgot_password')
+
+    if request.method == 'POST':
+
+        entered_otp = request.POST.get('otp', '').strip()
+
+        if not entered_otp:
+            messages.error(request, "Please enter the OTP.")
+
+        elif otp_record.attempts >= 5:
+            otp_record.delete()
+            request.session.pop('driver_reset_otp_id', None)
+            messages.error(request, "Too many incorrect attempts. Please request a new OTP.")
+            return redirect('driver_forgot_password')
+
+        else:
+
+            otp_record.attempts += 1
+            otp_record.save(update_fields=['attempts'])
+
+            if entered_otp == otp_record.otp_code:
+
+                request.session['driver_otp_verified'] = True
+
+                return redirect('driver_reset_password')
+
+            messages.error(request, "Incorrect OTP. Please try again.")
+
+    return render(request, 'Driver/driver_verify_otp.html')
