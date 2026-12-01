@@ -1,0 +1,1265 @@
+
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>TaxiBook | Travel Beyond Ordinary</title>
+    <meta name="description" content="Experience premium chauffeur-driven travel with TaxiBook. Book comfortable, reliable and elegant rides.">
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --gold: #c5a46d;
+            --gold-light: #e0c697;
+            --dark: #171714;
+            --dark-soft: #22221e;
+            --cream: #f7f5ef;
+            --text: #33332e;
+            --muted: #8d8b83;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+            scroll-padding-top: 85px;
+        }
+
+        body {
+            font-family: 'DM Sans', sans-serif;
+            color: var(--text);
+            background: #fff;
+        }
+
+        a {
+            text-decoration: none;
+        }
+
+        .serif {
+            font-family: 'Playfair Display', serif;
+        }
+
+        /* NAVBAR */
+
+        .main-navbar {
+            background: rgba(23, 23, 20, 0.97);
+            padding: 17px 0;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            border-bottom: 1px solid rgba(197,164,109,.18);
+        }
+
+        .brand {
+            color: var(--gold) !important;
+            font-family: 'Playfair Display', serif;
+            font-size: 27px;
+            font-weight: 700;
+            letter-spacing: 2px;
+        }
+
+        .brand span {
+            color: white;
+        }
+
+        .navbar-nav {
+            gap: 27px;
+        }
+
+        .navbar-nav .nav-link {
+            color: #ddd !important;
+            font-size: 13px;
+            letter-spacing: .5px;
+            transition: .3s;
+        }
+
+        .navbar-nav .nav-link:hover {
+            color: var(--gold) !important;
+        }
+
+        .nav-login {
+            border: 1px solid var(--gold);
+            color: var(--gold);
+            padding: 10px 21px;
+            font-size: 13px;
+            transition: .3s;
+        }
+
+        .nav-login:hover {
+            background: var(--gold);
+            color: var(--dark);
+        }
+
+        .nav-register {
+            background: var(--gold);
+            color: var(--dark);
+            padding: 11px 21px;
+            font-size: 13px;
+            font-weight: 700;
+            transition: .3s;
+        }
+
+        .nav-register:hover {
+            background: var(--gold-light);
+            color: var(--dark);
+        }
+
+        .navbar-toggler {
+            border-color: var(--gold);
+        }
+
+        .navbar-toggler-icon {
+            filter: invert(1);
+        }
+
+        /* HERO */
+
+        .hero {
+            min-height: 680px;
+            height: calc(100vh - 70px);
+            max-height: 850px;
+            display: flex;
+            align-items: center;
+            position: relative;
+            background:
+                linear-gradient(90deg, rgba(12,12,11,.88) 0%, rgba(12,12,11,.65) 48%, rgba(12,12,11,.16) 100%),
+                url('https://images.unsplash.com/photo-1503376780353-7e6692767b70?auto=format&fit=crop&w=2000&q=90') center 55% / cover no-repeat;
+            color: white;
+        }
+
+        .hero-content {
+            max-width: 690px;
+            padding-top: 30px;
+        }
+
+        .eyebrow {
+            color: var(--gold-light);
+            font-size: 11px;
+            letter-spacing: 4px;
+            font-weight: 700;
+            text-transform: uppercase;
+            margin-bottom: 25px;
+        }
+
+        .hero h1 {
+            font-family: 'Playfair Display', serif;
+            font-size: clamp(43px, 6vw, 76px);
+            line-height: 1.13;
+            font-weight: 500;
+            margin-bottom: 25px;
+        }
+
+        .hero h1 span {
+            color: var(--gold-light);
+            font-style: italic;
+        }
+
+        .hero-description {
+            color: #d1d0cb;
+            font-size: 15px;
+            line-height: 1.9;
+            max-width: 510px;
+            margin-bottom: 36px;
+        }
+
+        .gold-btn {
+            display: inline-block;
+            background: var(--gold);
+            color: #171714;
+            padding: 15px 30px;
+            font-size: 12px;
+            font-weight: 700;
+            letter-spacing: 1px;
+            transition: .3s;
+            border: 1px solid var(--gold);
+        }
+
+        .gold-btn:hover {
+            background: transparent;
+            color: var(--gold-light);
+        }
+
+        .outline-btn {
+            display: inline-block;
+            border: 1px solid rgba(255,255,255,.6);
+            color: white;
+            padding: 15px 30px;
+            font-size: 12px;
+            font-weight: 600;
+            letter-spacing: 1px;
+            margin-left: 12px;
+            transition: .3s;
+        }
+
+        .outline-btn:hover {
+            border-color: var(--gold);
+            color: var(--gold-light);
+        }
+
+        .hero-bottom {
+            position: absolute;
+            bottom: 28px;
+            left: 0;
+            right: 0;
+            color: #c5c3bd;
+            font-size: 11px;
+            letter-spacing: 2px;
+        }
+
+        /* TRUST STRIP */
+
+        .trust-strip {
+            background: var(--dark);
+            color: white;
+            padding: 28px 0;
+            border-top: 1px solid rgba(197,164,109,.3);
+        }
+
+        .trust-item {
+            text-align: center;
+            padding: 10px;
+        }
+
+        .trust-item h3 {
+            color: var(--gold);
+            font-family: 'Playfair Display', serif;
+            font-size: 25px;
+            margin-bottom: 5px;
+        }
+
+        .trust-item p {
+            font-size: 10px;
+            letter-spacing: 1.5px;
+            color: #aaa9a1;
+            text-transform: uppercase;
+            margin: 0;
+        }
+
+        /* COMMON SECTIONS */
+
+        .section-padding {
+            padding: 105px 0;
+        }
+
+        .section-label {
+            color: #a8864f;
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            margin-bottom: 17px;
+        }
+
+        .section-heading {
+            font-family: 'Playfair Display', serif;
+            font-size: clamp(34px, 4vw, 48px);
+            line-height: 1.2;
+            color: var(--dark);
+            font-weight: 500;
+        }
+
+        .section-description {
+            color: #77766f;
+            font-size: 14px;
+            line-height: 1.9;
+        }
+
+        /* ABOUT */
+
+        .about-section {
+            background: var(--cream);
+        }
+
+        .about-image {
+            width: 100%;
+            height: 470px;
+            object-fit: cover;
+        }
+
+        .about-image-wrap {
+            position: relative;
+            padding: 0 35px 35px 0;
+        }
+
+        .about-image-wrap::after {
+            content: "";
+            position: absolute;
+            width: 75%;
+            height: 75%;
+            right: 0;
+            bottom: 0;
+            border: 1px solid var(--gold);
+            z-index: 0;
+        }
+
+        .about-image {
+            position: relative;
+            z-index: 1;
+        }
+
+        .about-content {
+            padding-left: 35px;
+        }
+
+        .about-content p {
+            margin-top: 22px;
+        }
+
+        .about-note {
+            border-left: 2px solid var(--gold);
+            padding-left: 20px;
+            margin-top: 30px;
+            color: #68665f;
+            font-family: 'Playfair Display', serif;
+            font-style: italic;
+            font-size: 18px;
+        }
+
+        /* FLEET */
+
+        .fleet-section {
+            background: white;
+        }
+
+        .fleet-card {
+            border: 1px solid #eae7df;
+            background: #fff;
+            transition: .35s;
+            height: 100%;
+        }
+
+        .fleet-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 20px 40px rgba(0,0,0,.08);
+        }
+
+        .fleet-card img {
+            width: 100%;
+            height: 230px;
+            object-fit: cover;
+        }
+
+        .fleet-body {
+            padding: 25px;
+        }
+
+        .fleet-body h4 {
+            font-family: 'Playfair Display', serif;
+            font-size: 23px;
+            margin-bottom: 12px;
+        }
+
+        .fleet-body p {
+            color: #85837b;
+            font-size: 13px;
+            line-height: 1.8;
+            margin: 0;
+        }
+
+        .fleet-number {
+            color: var(--gold);
+            font-size: 10px;
+            letter-spacing: 2px;
+            margin-bottom: 12px;
+        }
+
+        /* HOW IT WORKS */
+
+        .process-section {
+            background: var(--dark);
+            color: white;
+        }
+
+        .process-section .section-heading {
+            color: white;
+        }
+
+        .process-card {
+            padding: 35px 25px;
+            height: 100%;
+            border: 1px solid rgba(197,164,109,.22);
+            transition: .3s;
+        }
+
+        .process-card:hover {
+            background: rgba(197,164,109,.08);
+            border-color: var(--gold);
+        }
+
+        .process-number {
+            font-family: 'Playfair Display', serif;
+            color: var(--gold);
+            font-size: 44px;
+            margin-bottom: 22px;
+        }
+
+        .process-card h4 {
+            font-family: 'Playfair Display', serif;
+            font-size: 23px;
+            margin-bottom: 15px;
+        }
+
+        .process-card p {
+            color: #aaa9a1;
+            font-size: 13px;
+            line-height: 1.9;
+        }
+
+        /* WHY CHOOSE US */
+
+        .why-section {
+            background: var(--cream);
+        }
+
+        .why-item {
+            display: flex;
+            gap: 20px;
+            margin-bottom: 32px;
+        }
+
+        .why-icon {
+            min-width: 48px;
+            height: 48px;
+            border: 1px solid var(--gold);
+            color: #9b7944;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-family: 'Playfair Display', serif;
+            font-size: 21px;
+        }
+
+        .why-item h5 {
+            font-family: 'Playfair Display', serif;
+            font-size: 20px;
+            margin-bottom: 8px;
+        }
+
+        .why-item p {
+            color: #85837b;
+            font-size: 13px;
+            line-height: 1.8;
+            margin: 0;
+        }
+
+        .why-image {
+            width: 100%;
+            height: 520px;
+            object-fit: cover;
+        }
+
+        /* TESTIMONIALS */
+
+        .testimonial-section {
+            background: #fff;
+        }
+
+        .review-card {
+            border: 1px solid #eae7df;
+            padding: 32px;
+            height: 100%;
+        }
+
+        .stars {
+            color: #b58b45;
+            letter-spacing: 3px;
+            margin-bottom: 20px;
+            font-size: 14px;
+        }
+
+        .review-text {
+            font-family: 'Playfair Display', serif;
+            font-style: italic;
+            font-size: 18px;
+            line-height: 1.8;
+            color: #55534d;
+            min-height: 115px;
+        }
+
+        .review-author {
+            border-top: 1px solid #eee;
+            padding-top: 20px;
+            margin-top: 20px;
+        }
+
+        .review-author strong {
+            font-size: 13px;
+        }
+
+        .review-author span {
+            display: block;
+            color: #99958b;
+            font-size: 11px;
+            margin-top: 5px;
+        }
+
+        /* CTA */
+
+        .cta-section {
+            background:
+                linear-gradient(rgba(15,15,13,.82), rgba(15,15,13,.86)),
+                url('https://images.unsplash.com/photo-1492144534655-ae79c964c9d7?auto=format&fit=crop&w=1900&q=85') center / cover no-repeat;
+            padding: 105px 20px;
+            text-align: center;
+            color: white;
+        }
+
+        .cta-section h2 {
+            font-family: 'Playfair Display', serif;
+            font-size: clamp(35px, 5vw, 54px);
+            margin-bottom: 20px;
+        }
+
+        .cta-section p {
+            color: #d0cec6;
+            font-size: 14px;
+            margin-bottom: 32px;
+        }
+
+        /* FOOTER */
+
+        .footer {
+            background: #171714;
+            color: #b8b6ae;
+            padding: 75px 0 0;
+        }
+
+        .footer-brand {
+            font-family: 'Playfair Display', serif;
+            color: var(--gold);
+            font-size: 29px;
+            letter-spacing: 2px;
+            font-weight: 700;
+        }
+
+        .footer-about {
+            font-size: 13px;
+            line-height: 2;
+            color: #929087;
+            max-width: 340px;
+            margin-top: 20px;
+        }
+
+        .footer h5 {
+            font-family: 'Playfair Display', serif;
+            font-size: 19px;
+            color: white;
+            margin-bottom: 25px;
+        }
+
+        .footer-links {
+            list-style: none;
+            padding: 0;
+        }
+
+        .footer-links li {
+            margin-bottom: 14px;
+        }
+
+        .footer-links a {
+            color: #a6a49c;
+            font-size: 12px;
+            transition: .3s;
+        }
+
+        .footer-links a:hover {
+            color: var(--gold);
+            padding-left: 4px;
+        }
+
+        .footer-bottom {
+            border-top: 1px solid rgba(255,255,255,.1);
+            margin-top: 55px;
+            padding: 22px 0;
+            font-size: 11px;
+            color: #77756e;
+        }
+
+        .footer-bottom a {
+            color: var(--gold);
+        }
+
+        /* RESPONSIVE */
+
+        @media (max-width: 991px) {
+            .navbar-nav {
+                gap: 5px;
+                padding: 20px 0;
+            }
+
+            .navbar-actions {
+                padding-bottom: 15px;
+            }
+
+            .about-content {
+                padding-left: 0;
+                margin-top: 40px;
+            }
+
+            .hero {
+                min-height: 650px;
+                background-position: 60% center;
+            }
+        }
+
+        @media (max-width: 576px) {
+            .section-padding {
+                padding: 75px 0;
+            }
+
+            .hero {
+                min-height: 620px;
+                height: auto;
+                background-position: 58% center;
+            }
+
+            .hero-content {
+                padding: 100px 0;
+            }
+
+            .hero-description {
+                font-size: 13px;
+            }
+
+            .outline-btn {
+                margin: 12px 0 0;
+            }
+
+            .hero-bottom {
+                display: none;
+            }
+
+            .about-image {
+                height: 330px;
+            }
+
+            .why-image {
+                height: 350px;
+                margin-top: 20px;
+            }
+
+            .trust-item h3 {
+                font-size: 21px;
+            }
+
+            .trust-item p {
+                font-size: 9px;
+            }
+
+            .review-text {
+                min-height: auto;
+            }
+
+            .footer {
+                padding-top: 55px;
+            }
+        }
+        .navbar-logo {
+    height: 45px;
+    width: auto;
+    max-width: 180px;
+    object-fit: contain;
+    display: block;
+}
+
+.navbar-brand {
+    display: flex;
+    align-items: center;
+}
+
+@media (max-width: 576px) {
+    .navbar-logo {
+        height: 38px;
+    }
+}
+    </style>
+</head>
+
+<body>
+
+<!-- NAVIGATION -->
+
+<nav class="navbar navbar-expand-lg main-navbar">
+    <div class="container">
+
+        <a class="navbar-brand brand" href="#home">
+            <img src="{% static 'core/images/taxibook-logo.png' %}"
+                alt="TaxiBook Logo"
+                class="navbar-logo">
+        </a>
+
+        <button class="navbar-toggler" type="button"
+                data-bs-toggle="collapse"
+                data-bs-target="#mainNavigation">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+
+        <div class="collapse navbar-collapse" id="mainNavigation">
+
+            <ul class="navbar-nav mx-auto">
+                <li class="nav-item"><a class="nav-link" href="#home">HOME</a></li>
+                <li class="nav-item"><a class="nav-link" href="#about">ABOUT</a></li>
+                <li class="nav-item"><a class="nav-link" href="#fleet">OUR FLEET</a></li>
+                <li class="nav-item"><a class="nav-link" href="#process">HOW IT WORKS</a></li>
+                <li class="nav-item"><a class="nav-link" href="#reviews">REVIEWS</a></li>
+                <li class="nav-item"><a class="nav-link" href="#contact">CONTACT</a></li>
+            </ul>
+
+            <div class="navbar-actions d-flex gap-2">
+                <a href="{% url 'login' %}" class="nav-login">SIGN IN</a>
+                <a href="{% url 'user_register' %}" class="nav-register">GET STARTED</a>
+            </div>
+
+        </div>
+    </div>
+</nav>
+
+
+<!-- 1. HERO SECTION -->
+
+<section class="hero" id="home">
+    <div class="container">
+        <div class="hero-content">
+
+            <div class="eyebrow">THE ART OF ARRIVING</div>
+
+            <h1>
+                Travel in
+                <span>Exceptional</span>
+                Style.
+            </h1>
+
+            <p class="hero-description">
+                Some journeys deserve more than just a ride.
+                Discover a refined travel experience where comfort,
+                reliability and elegance come together.
+            </p>
+
+            <div>
+                <a href="{% url 'login' %}" class="gold-btn">
+                    BOOK YOUR RIDE &nbsp; →
+                </a>
+
+                <a href="#fleet" class="outline-btn">
+                    EXPLORE OUR FLEET
+                </a>
+            </div>
+
+        </div>
+    </div>
+
+    <div class="hero-bottom">
+        <div class="container d-flex justify-content-between">
+            <span>COMFORT · CLASS · CONVENIENCE</span>
+            <span>YOUR JOURNEY, OUR PRIORITY</span>
+        </div>
+    </div>
+</section>
+
+
+<!-- TRUST STRIP -->
+
+<section class="trust-strip">
+    <div class="container">
+        <div class="row">
+
+            <div class="col-6 col-md-3 trust-item">
+                <h3>01</h3>
+                <p>Easy Booking</p>
+            </div>
+
+            <div class="col-6 col-md-3 trust-item">
+                <h3>24/7</h3>
+                <p>Booking Access</p>
+            </div>
+
+            <div class="col-6 col-md-3 trust-item">
+                <h3>100%</h3>
+                <p>Customer Focus</p>
+            </div>
+
+            <div class="col-6 col-md-3 trust-item">
+                <h3>Class</h3>
+                <p>Every Journey</p>
+            </div>
+
+        </div>
+    </div>
+</section>
+
+
+<!-- 2. ABOUT SECTION -->
+
+<section class="section-padding about-section" id="about">
+    <div class="container">
+        <div class="row align-items-center">
+
+            <div class="col-lg-6">
+                <div class="about-image-wrap">
+                    <img
+                        src="https://images.unsplash.com/photo-1449965408869-eaa3f722e40d?auto=format&fit=crop&w=1100&q=85"
+                        class="about-image"
+                        alt="Luxury car interior"
+                    >
+                </div>
+            </div>
+
+            <div class="col-lg-6">
+                <div class="about-content">
+
+                    <div class="section-label">A DIFFERENT KIND OF JOURNEY</div>
+
+                    <h2 class="section-heading">
+                        More Than A Ride.
+                        <br>
+                        A Better Way To Travel.
+                    </h2>
+
+                    <p class="section-description">
+                        At TaxiBook, we believe that every journey should
+                        begin with confidence and end with satisfaction.
+                        Whether it is a daily commute, an important meeting
+                        or a special occasion, your travel experience matters.
+                    </p>
+
+                    <p class="section-description">
+                        Our platform makes arranging your journey simple,
+                        convenient and accessible. Choose your ride and
+                        let us take care of the rest.
+                    </p>
+
+                    <div class="about-note">
+                        "The finest journeys are remembered long after
+                        the destination."
+                    </div>
+
+                    <div class="mt-4">
+                        <a href="{% url 'user_register' %}" class="gold-btn">
+                            DISCOVER TAXIBOOK →
+                        </a>
+                    </div>
+
+                </div>
+            </div>
+
+        </div>
+    </div>
+</section>
+
+
+<!-- 3. OUR FLEET -->
+
+<section class="section-padding fleet-section" id="fleet">
+    <div class="container">
+
+        <div class="text-center mb-5">
+            <div class="section-label">TRAVEL YOUR WAY</div>
+            <h2 class="section-heading">Choose Your Experience</h2>
+            <p class="section-description mt-3">
+                Find a vehicle category that suits your journey and occasion.
+            </p>
+        </div>
+
+        <div class="row g-4">
+
+            <div class="col-md-4">
+                <div class="fleet-card">
+
+                    <img
+                        src="https://images.unsplash.com/photo-1549317661-bd32c8ce0db2?auto=format&fit=crop&w=900&q=85"
+                        alt="Comfortable sedan"
+                    >
+
+                    <div class="fleet-body">
+                        <div class="fleet-number">01 / EVERYDAY COMFORT</div>
+                        <h4>Premium Sedan</h4>
+                        <p>
+                            An elegant and comfortable choice for everyday
+                            travel, business visits and city journeys.
+                        </p>
+                    </div>
+
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="fleet-card">
+
+                    <img
+                        src="https://images.unsplash.com/photo-1519641471654-76ce0107ad1b?auto=format&fit=crop&w=900&q=85"
+                        alt="Luxury SUV"
+                    >
+
+                    <div class="fleet-body">
+                        <div class="fleet-number">02 / SPACE & COMFORT</div>
+                        <h4>Luxury SUV</h4>
+                        <p>
+                            More room, greater comfort and a refined
+                            experience for family and group travel.
+                        </p>
+                    </div>
+
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="fleet-card">
+
+                    <img
+                        src="https://images.unsplash.com/photo-1503376780353-7e6692767b70?auto=format&fit=crop&w=900&q=85"
+                        alt="Executive luxury car"
+                    >
+
+                    <div class="fleet-body">
+                        <div class="fleet-number">03 / EXECUTIVE TRAVEL</div>
+                        <h4>Executive Class</h4>
+                        <p>
+                            Make an impression with an elevated travel
+                            experience for special occasions and meetings.
+                        </p>
+                    </div>
+
+                </div>
+            </div>
+
+        </div>
+
+        <div class="text-center mt-5">
+            <a href="{% url 'login' %}" class="gold-btn">
+                BOOK A JOURNEY →
+            </a>
+        </div>
+
+    </div>
+</section>
+
+
+<!-- 4. HOW IT WORKS -->
+
+<section class="section-padding process-section" id="process">
+    <div class="container">
+
+        <div class="text-center mb-5">
+            <div class="section-label">SIMPLE BY DESIGN</div>
+            <h2 class="section-heading">Your Journey In Three Steps</h2>
+            <p class="section-description mt-3" style="color:#aaa9a1">
+                Booking your next ride should be effortless.
+            </p>
+        </div>
+
+        <div class="row g-4">
+
+            <div class="col-md-4">
+                <div class="process-card">
+                    <div class="process-number">01</div>
+                    <h4>Create Your Account</h4>
+                    <p>
+                        Register on TaxiBook to access your personal
+                        booking experience.
+                    </p>
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="process-card">
+                    <div class="process-number">02</div>
+                    <h4>Choose Your Journey</h4>
+                    <p>
+                        Enter your pickup and destination details
+                        and select your preferred ride.
+                    </p>
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="process-card">
+                    <div class="process-number">03</div>
+                    <h4>Enjoy The Ride</h4>
+                    <p>
+                        Complete your booking and enjoy a convenient
+                        travel experience.
+                    </p>
+                </div>
+            </div>
+
+        </div>
+
+    </div>
+</section>
+
+
+<!-- 5. WHY CHOOSE US -->
+
+<section class="section-padding why-section" id="why-us">
+    <div class="container">
+        <div class="row align-items-center">
+
+            <div class="col-lg-6">
+
+                <div class="section-label">THE TAXIBOOK DIFFERENCE</div>
+
+                <h2 class="section-heading mb-5">
+                    Thoughtful Travel.
+                    <br>
+                    Every Single Time.
+                </h2>
+
+                <div class="why-item">
+                    <div class="why-icon">01</div>
+                    <div>
+                        <h5>Convenient Booking</h5>
+                        <p>
+                            A straightforward platform that makes
+                            arranging your journey easier.
+                        </p>
+                    </div>
+                </div>
+
+                <div class="why-item">
+                    <div class="why-icon">02</div>
+                    <div>
+                        <h5>Comfort Comes First</h5>
+                        <p>
+                            Choose a vehicle category that matches
+                            your travel needs and preferences.
+                        </p>
+                    </div>
+                </div>
+
+                <div class="why-item">
+                    <div class="why-icon">03</div>
+                    <div>
+                        <h5>Customer Focused</h5>
+                        <p>
+                            We aim to make every interaction
+                            straightforward and dependable.
+                        </p>
+                    </div>
+                </div>
+
+                <div class="why-item">
+                    <div class="why-icon">04</div>
+                    <div>
+                        <h5>A Refined Experience</h5>
+                        <p>
+                            A premium presentation and a simpler
+                            way to arrange your travel.
+                        </p>
+                    </div>
+                </div>
+
+            </div>
+
+            <div class="col-lg-6">
+                <img
+                    src="https://images.unsplash.com/photo-1511919884226-fd3cad34687c?auto=format&fit=crop&w=1200&q=85"
+                    alt="Premium automobile"
+                    class="why-image"
+                >
+            </div>
+
+        </div>
+    </div>
+</section>
+
+
+<!-- 6. CUSTOMER REVIEWS -->
+
+<section class="section-padding testimonial-section" id="reviews">
+    <div class="container">
+
+        <div class="text-center mb-5">
+            <div class="section-label">KIND WORDS</div>
+            <h2 class="section-heading">Experiences Worth Sharing</h2>
+            <p class="section-description mt-3">
+                Every great journey begins with a good experience.
+            </p>
+        </div>
+
+        <!-- SAMPLE REVIEWS: Replace with genuine customer feedback before publication -->
+
+        <div class="row g-4">
+
+            <div class="col-md-4">
+                <div class="review-card">
+
+                    <div class="stars">★★★★★</div>
+
+                    <p class="review-text">
+                        "The booking experience was simple and the overall
+                        journey felt comfortable. A very convenient way
+                        to arrange a ride."
+                    </p>
+
+                    <div class="review-author">
+                        <strong>Rahul Mehta</strong>
+                        <span>Sample Customer Review</span>
+                    </div>
+
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="review-card">
+
+                    <div class="stars">★★★★★</div>
+
+                    <p class="review-text">
+                        "I really appreciate the clean design and how easy
+                        it is to navigate the platform. Looking forward
+                        to using it again."
+                    </p>
+
+                    <div class="review-author">
+                        <strong>Priya Shah</strong>
+                        <span>Sample Customer Review</span>
+                    </div>
+
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="review-card">
+
+                    <div class="stars">★★★★★</div>
+
+                    <p class="review-text">
+                        "A straightforward booking process with a premium
+                        feel. The experience is thoughtfully designed
+                        from beginning to end."
+                    </p>
+
+                    <div class="review-author">
+                        <strong>Arjun Patel</strong>
+                        <span>Sample Customer Review</span>
+                    </div>
+
+                </div>
+            </div>
+
+        </div>
+
+    </div>
+</section>
+
+
+<!-- 7. FINAL CALL TO ACTION -->
+
+<section class="cta-section">
+    <div class="container">
+
+        <div class="section-label">YOUR NEXT JOURNEY AWAITS</div>
+
+        <h2>Arrive With Confidence.</h2>
+
+        <p>
+            Make your next journey a little more special.
+            Join TaxiBook and discover a better way to travel.
+        </p>
+
+        <a href="{% url 'user_register' %}" class="gold-btn">
+            CREATE YOUR ACCOUNT →
+        </a>
+
+    </div>
+</section>
+
+
+<!-- FOOTER -->
+
+<footer class="footer" id="contact">
+    <div class="container">
+
+        <div class="row g-5">
+
+            <div class="col-lg-4 col-md-6">
+
+                <a href="#home" class="footer-brand">
+                    TAXIBOOK
+                </a>
+
+                <p class="footer-about">
+                    A refined approach to everyday travel.
+                    TaxiBook brings convenience, comfort and
+                    simplicity together in one booking experience.
+                </p>
+
+            </div>
+
+            <div class="col-lg-2 col-md-6">
+
+                <h5>Explore</h5>
+
+                <ul class="footer-links">
+                    <li><a href="#home">Home</a></li>
+                    <li><a href="#about">About Us</a></li>
+                    <li><a href="#fleet">Our Fleet</a></li>
+                    <li><a href="#why-us">Why TaxiBook</a></li>
+                    <li><a href="#reviews">Testimonials</a></li>
+                </ul>
+
+            </div>
+
+            <div class="col-lg-3 col-md-6">
+
+                <h5>Account</h5>
+
+                <ul class="footer-links">
+                    <li><a href="{% url 'login' %}">Customer Login</a></li>
+                    <li><a href="{% url 'user_register' %}">Customer Registration</a></li>
+                    <li><a href="{% url 'driver_login' %}">Driver Login</a></li>
+                    <li><a href="{% url 'driver_register' %}">Become a Driver</a></li>
+                    <li><a href="{% url 'admin_login' %}">Admin Login</a></li>
+                </ul>
+
+            </div>
+
+            <div class="col-lg-3 col-md-6">
+
+                <h5>Get In Touch</h5>
+
+                <ul class="footer-links">
+                    <li><a href="#contact">Contact TaxiBook</a></li>
+                    <li><a href="{% url 'login' %}">Book a Ride</a></li>
+                    <li><a href="#process">Booking Process</a></li>
+                </ul>
+
+                <p style="color:#85837b;font-size:12px;line-height:1.8">
+                    For assistance, please sign in to your account.
+                </p>
+
+            </div>
+
+        </div>
+
+        <div class="footer-bottom">
+            <div class="row align-items-center">
+
+                <div class="col-md-6 text-center text-md-start">
+                    © 2026 TaxiBook. All Rights Reserved.
+                </div>
+
+                <div class="col-md-6 text-center text-md-end mt-2 mt-md-0">
+                    Crafted for a better journey.
+                </div>
+
+            </div>
+        </div>
+
+    </div>
+</footer>
+
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+</body>
+</html>

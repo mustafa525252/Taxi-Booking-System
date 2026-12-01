@@ -21,7 +21,8 @@ from django.contrib.auth import logout
 
 # Create your views here.    
 
-
+def landing_page(request):
+    return render(request, 'User/landing_page.html')
 
 def login_view(request):
 
@@ -256,6 +257,53 @@ def admin_register(request):
     return render(request, 'core/admin_register.html')
 
 
+
+def admin_login(request):
+
+    if request.user.is_authenticated:
+
+        if request.user.is_staff and request.user.is_superuser:
+            return redirect('dashboard')
+
+        messages.error(request, "You are already logged in with another account.")
+        return redirect('login')
+
+    if request.method == 'POST':
+
+        email = request.POST.get('email', '').strip().lower()
+        password = request.POST.get('password', '')
+
+        if not email or not password:
+            messages.error(request, "Please enter your email and password.")
+
+        else:
+
+            admin = AdminAccount.objects.filter(
+                email__iexact=email
+            ).first()
+
+            if admin and admin.check_password(password):
+
+                django_user = User.objects.filter(
+                    username=admin.username,
+                    is_staff=True,
+                    is_superuser=True,
+                    is_active=True
+                ).first()
+
+                if django_user:
+                    login(request, django_user)
+
+                    if request.POST.get('remember'):
+                        request.session.set_expiry(1209600)
+                    else:
+                        request.session.set_expiry(0)
+
+                    return redirect('dashboard')
+
+            messages.error(request, "Invalid admin email or password.")
+
+    return render(request, 'core/admin_login.html')
 
 def admin_forgot_password(request):
 
@@ -508,7 +556,7 @@ def admin_reset_password(request):
                 request.session.pop('admin_verified_otp_id', None)
 
                 messages.success(request, "Password reset successfully. Please log in with your new password.")
-                return redirect('login')
+                return redirect('admin_login')
 
             except Exception as e:
                 print("PASSWORD RESET ERROR:", str(e))

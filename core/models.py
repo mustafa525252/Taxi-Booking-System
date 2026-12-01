@@ -157,3 +157,47 @@ class DriverPasswordResetOTP(models.Model):
     class Meta:
         db_table = 'driver_password_reset_otp'
         ordering = ['-created_at']
+
+
+
+class Taxi(models.Model):
+
+    TAXI_TYPES = [
+        ('Hatchback', 'Hatchback'),
+        ('Sedan', 'Sedan'),
+        ('SUV', 'SUV'),
+        ('MUV', 'MUV'),
+        ('Luxury', 'Luxury'),
+    ]
+
+    number = models.CharField(max_length=20, unique=True)
+
+    taxi_type = models.CharField(
+        max_length=50,
+        choices=TAXI_TYPES
+    )
+
+    source = models.CharField(max_length=150)
+
+    destination = models.CharField(max_length=150)
+
+    price = models.DecimalField(
+        max_digits=10,
+        decimal_places=2
+    )
+
+    availability = models.BooleanField(default=True)
+
+    driver = models.ForeignKey(
+        Driver,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name='taxis'
+    )
+
+    def __str__(self):
+        return f"{self.number} - {self.taxi_type}"
+
+    class Meta:
+        db_table = 'taxi'

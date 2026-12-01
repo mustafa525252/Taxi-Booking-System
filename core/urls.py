@@ -3,10 +3,12 @@ from django.urls import path
 from . import views
 
 urlpatterns = [
-    path('', views.login_view, name='login'),
+    path('', views.landing_page, name='landing_page'),
+    path('login/', views.login_view, name='login'),
     path('dashboard/', views.dashboard, name='dashboard'),
     path('user-dashboard/', views.user_dashboard, name='user_dashboard'),
     path('admin-register/', views.admin_register, name='admin_register'),
+    path('admin-login/', views.admin_login, name='admin_login'),
     path('admin-forgot-password/',views.admin_forgot_password,name='admin_forgot_password'),
     path('admin-verify-otp/',views.admin_verify_otp,name='admin_verify_otp'),
     path('admin-reset-password/',views.admin_reset_password,name='admin_reset_password'),
