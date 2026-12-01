@@ -13,10 +13,11 @@ from django.utils import timezone
 from django.core.mail import send_mail
 from django.contrib.auth import get_user_model
 from django.db import transaction
-from .models import AdminAccount, AdminPasswordResetOTP, CustomerProfile, Driver, UserPasswordResetOTP, DriverPasswordResetOTP
+from .models import AdminAccount, AdminPasswordResetOTP, CustomerProfile, Driver, UserPasswordResetOTP, DriverPasswordResetOTP, Taxi
 from django.shortcuts import get_object_or_404
 import uuid
 from django.db.models import Q
+from decimal import Decimal, InvalidOperation
 from django.contrib.auth import logout
 
 # Create your views here.    
@@ -1432,3 +1433,80 @@ def driver_reset_password(request):
             return redirect('driver_login')
 
     return render(request, 'Driver/driver_reset_password.html')
+
+
+@login_required(login_url='admin_login')
+def admin_add_taxi(request):
+
+    if not request.user.is_staff or not request.user.is_superuser:
+        messages.error(request, "You are not authorized to access this page.")
+        return redirect('admin_login')
+
+    drivers = Driver.objects.select_related('user').all()
+
+    if request.method == 'POST':
+
+        number = request.POST.get('number', '').strip().upper()
+        taxi_type = request.POST.get('taxi_type', '')
+        source = request.POST.get('source', '').strip()
+        destination = request.POST.get('destination', '').strip()
+        price = request.POST.get('price', '').strip()
+        availability = request.POST.get('availability', 'true')
+        driver_id = request.POST.get('driver', '').strip()
+
+        if not all([number, taxi_type, source, destination, price]):
+            messages.error(request, "Please fill in all required fields.")
+
+        elif Taxi.objects.filter(number__iexact=number).exists():
+            messages.error(request, "This taxi number is already registered.")
+
+        elif taxi_type not in dict(Taxi.TAXI_TYPES):
+            messages.error(request, "Please select a valid taxi type.")
+
+        elif availability not in ['true', 'false']:
+            messages.error(request, "Please select valid availability.")
+
+        else:
+            try:
+                taxi_price = Decimal(price)
+
+                if taxi_price <= 0:
+                    raise ValueError
+
+                assigned_driver = None
+
+                if driver_id:
+                    assigned_driver = Driver.objects.filter(
+                        id=driver_id
+                    ).first()
+
+                    if not assigned_driver:
+                        messages.error(request, "Selected driver does not exist.")
+                        return render(
+                            request,
+                            'core/admin_add_taxi.html',
+                            {'drivers': drivers}
+                        )
+
+                Taxi.objects.create(
+                    number=number,
+                    taxi_type=taxi_type,
+                    source=source,
+                    destination=destination,
+                    price=taxi_price,
+                    availability=(availability == 'true'),
+                    driver=assigned_driver
+                )
+
+                messages.success(request, "Taxi added successfully!")
+                return redirect('admin_add_taxi')
+
+            except (InvalidOperation, ValueError):
+                messages.error(request, "Please enter a valid positive price.")
+
+    context = {
+        'drivers': drivers,
+        'taxi_types': Taxi.TAXI_TYPES,
+    }
+
+    return render(request, 'core/admin_add_taxi.html', context)

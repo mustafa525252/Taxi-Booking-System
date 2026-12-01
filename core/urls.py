@@ -12,6 +12,7 @@ urlpatterns = [
     path('admin-forgot-password/',views.admin_forgot_password,name='admin_forgot_password'),
     path('admin-verify-otp/',views.admin_verify_otp,name='admin_verify_otp'),
     path('admin-reset-password/',views.admin_reset_password,name='admin_reset_password'),
+    path('manage-taxi/add/', views.admin_add_taxi, name='admin_add_taxi'),
     path('drivers/', views.drivers_page, name='drivers'),
     path('drivers/<int:driver_id>/',views.driver_detail,name='driver_detail'),
     path('drivers/add/',views.add_driver,name='add_driver'),
