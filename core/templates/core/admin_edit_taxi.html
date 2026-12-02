@@ -1,0 +1,200 @@
+
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Edit Taxi | TaxiBook Admin</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <style>
+        body {
+            background: #111318;
+            color: #f5f5f5;
+            font-family: Arial, sans-serif;
+        }
+
+        .container {
+            max-width: 850px;
+            margin: 55px auto;
+        }
+
+        .form-card {
+            background: #1b1e25;
+            border: 1px solid #343943;
+            border-radius: 14px;
+            padding: 35px;
+        }
+
+        h2 {
+            color: #d6ad60;
+            font-weight: 700;
+        }
+
+        .form-label {
+            color: #ddd;
+            font-weight: 500;
+        }
+
+        .form-control, .form-select {
+            background: #252a33;
+            border: 1px solid #414754;
+            color: #fff;
+            padding: 12px;
+        }
+
+        .form-control:focus, .form-select:focus {
+            background: #252a33;
+            color: #fff;
+            border-color: #d6ad60;
+            box-shadow: 0 0 0 0.2rem rgba(214, 173, 96, 0.15);
+        }
+
+        .form-select option {
+            background: #252a33;
+            color: #fff;
+        }
+
+        .btn-gold {
+            background: #d6ad60;
+            color: #171717;
+            font-weight: 600;
+            border: none;
+            padding: 11px 25px;
+        }
+
+        .btn-gold:hover {
+            background: #c69b4e;
+            color: #171717;
+        }
+
+        .btn-back {
+            background: #343943;
+            color: #fff;
+            padding: 11px 25px;
+        }
+
+        .btn-back:hover {
+            background: #454b57;
+            color: #fff;
+        }
+
+        .alert {
+            border-radius: 8px;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+    <div class="form-card">
+
+        <div class="mb-4">
+            <h2>Edit Taxi Details</h2>
+            <p class="text-secondary mb-0">
+                Update the information for taxi {{ taxi.number }}.
+            </p>
+        </div>
+
+        {% if messages %}
+            {% for message in messages %}
+                <div class="alert alert-{{ message.tags }}">
+                    {{ message }}
+                </div>
+            {% endfor %}
+        {% endif %}
+
+        <form method="POST">
+            {% csrf_token %}
+
+            <div class="row g-3">
+
+                <div class="col-md-6">
+                    <label class="form-label">Taxi Number</label>
+                    <input type="text" name="number"
+                           class="form-control"
+                           value="{{ taxi.number }}" required>
+                </div>
+
+                <div class="col-md-6">
+                    <label class="form-label">Taxi Type</label>
+                    <select name="taxi_type" class="form-select" required>
+                        {% for value, label in taxi_types %}
+                            <option value="{{ value }}"
+                                {% if taxi.taxi_type == value %}selected{% endif %}>
+                                {{ label }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="col-md-6">
+                    <label class="form-label">Source</label>
+                    <input type="text" name="source"
+                           class="form-control"
+                           value="{{ taxi.source }}" required>
+                </div>
+
+                <div class="col-md-6">
+                    <label class="form-label">Destination</label>
+                    <input type="text" name="destination"
+                           class="form-control"
+                           value="{{ taxi.destination }}" required>
+                </div>
+
+                <div class="col-md-6">
+                    <label class="form-label">Price (₹)</label>
+                    <input type="number" name="price"
+                           class="form-control"
+                           value="{{ taxi.price }}"
+                           min="0.01" step="0.01" required>
+                </div>
+
+                <div class="col-md-6">
+                    <label class="form-label">Availability</label>
+                    <select name="availability" class="form-select" required>
+                        <option value="true" {% if taxi.availability %}selected{% endif %}>
+                            Available
+                        </option>
+                        <option value="false" {% if not taxi.availability %}selected{% endif %}>
+                            Not Available
+                        </option>
+                    </select>
+                </div>
+
+                <div class="col-12">
+                    <label class="form-label">Assign Driver</label>
+                    <select name="driver" class="form-select">
+                        <option value="">No Driver Assigned</option>
+
+                        {% for driver in drivers %}
+                            <option value="{{ driver.id }}"
+                                {% if taxi.driver_id == driver.id %}selected{% endif %}>
+                                {{ driver.user.get_full_name|default:driver.user.username }}
+                                ({{ driver.user.email }})
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+            </div>
+
+            <div class="d-flex gap-3 mt-4">
+                <button type="submit" class="btn btn-gold">
+                    Update Taxi
+                </button>
+
+                <a href="{% url 'admin_taxi_list' %}" class="btn btn-back">
+                    Cancel
+                </a>
+            </div>
+
+        </form>
+    </div>
+</div>
+
+</body>
+</html>

@@ -1510,3 +1510,153 @@ def admin_add_taxi(request):
     }
 
     return render(request, 'core/admin_add_taxi.html', context)
+
+
+@login_required(login_url='admin_login')
+def admin_taxi_list(request):
+
+    if not request.user.is_staff or not request.user.is_superuser:
+        messages.error(request, "You are not authorized to access this page.")
+        return redirect('admin_login')
+
+    taxis = Taxi.objects.select_related(
+        'driver__user'
+    ).all().order_by('-id')
+
+    search_query = request.GET.get('search', '').strip()
+
+    if search_query:
+        taxis = taxis.filter(
+            Q(number__icontains=search_query) |
+            Q(source__icontains=search_query) |
+            Q(destination__icontains=search_query)
+        )
+
+    context = {
+        'taxis': taxis,
+        'search_query': search_query,
+    }
+
+    return render(request, 'core/admin_taxi_list.html', context)
+
+
+
+@login_required(login_url='admin_login')
+def admin_view_taxi(request, taxi_id):
+
+    if not request.user.is_staff or not request.user.is_superuser:
+        messages.error(request, "You are not authorized to access this page.")
+        return redirect('admin_login')
+
+    taxi = get_object_or_404(
+        Taxi.objects.select_related('driver__user'),
+        id=taxi_id
+    )
+
+    context = {
+        'taxi': taxi,
+    }
+
+    return render(request, 'core/admin_view_taxi.html', context)
+
+
+
+
+
+@login_required(login_url='admin_login')
+def admin_edit_taxi(request, taxi_id):
+
+    if not request.user.is_staff or not request.user.is_superuser:
+        messages.error(request, "You are not authorized to access this page.")
+        return redirect('admin_login')
+
+    taxi = get_object_or_404(Taxi, id=taxi_id)
+    drivers = Driver.objects.select_related('user').all()
+
+    if request.method == 'POST':
+
+        number = request.POST.get('number', '').strip().upper()
+        taxi_type = request.POST.get('taxi_type', '')
+        source = request.POST.get('source', '').strip()
+        destination = request.POST.get('destination', '').strip()
+        price = request.POST.get('price', '').strip()
+        availability = request.POST.get('availability', 'true')
+        driver_id = request.POST.get('driver', '').strip()
+
+        if not all([number, taxi_type, source, destination, price]):
+            messages.error(request, "Please fill in all required fields.")
+
+        elif Taxi.objects.filter(number__iexact=number).exclude(id=taxi.id).exists():
+            messages.error(request, "This taxi number is already registered.")
+
+        elif taxi_type not in dict(Taxi.TAXI_TYPES):
+            messages.error(request, "Please select a valid taxi type.")
+
+        elif availability not in ['true', 'false']:
+            messages.error(request, "Please select valid availability.")
+
+        else:
+            try:
+                taxi_price = Decimal(price)
+
+                if taxi_price <= 0:
+                    raise ValueError
+
+                assigned_driver = None
+
+                if driver_id:
+                    assigned_driver = Driver.objects.filter(id=driver_id).first()
+
+                    if not assigned_driver:
+                        messages.error(request, "Selected driver does not exist.")
+                        return render(request, 'core/admin_edit_taxi.html', {
+                            'taxi': taxi,
+                            'drivers': drivers,
+                            'taxi_types': Taxi.TAXI_TYPES,
+                        })
+
+                taxi.number = number
+                taxi.taxi_type = taxi_type
+                taxi.source = source
+                taxi.destination = destination
+                taxi.price = taxi_price
+                taxi.availability = (availability == 'true')
+                taxi.driver = assigned_driver
+
+                taxi.save()
+
+                messages.success(request, "Taxi details updated successfully!")
+                return redirect('admin_taxi_list')
+
+            except (InvalidOperation, ValueError):
+                messages.error(request, "Please enter a valid positive price.")
+
+    context = {
+        'taxi': taxi,
+        'drivers': drivers,
+        'taxi_types': Taxi.TAXI_TYPES,
+    }
+
+    return render(request, 'core/admin_edit_taxi.html', context)
+
+
+
+@login_required(login_url='admin_login')
+def admin_delete_taxi(request, taxi_id):
+
+    if not request.user.is_staff or not request.user.is_superuser:
+        messages.error(request, "You are not authorized to access this page.")
+        return redirect('admin_login')
+
+    taxi = get_object_or_404(Taxi, id=taxi_id)
+
+    if request.method == 'POST':
+        taxi_number = taxi.number
+        taxi.delete()
+
+        messages.success(
+            request,
+            f"Taxi {taxi_number} deleted successfully!"
+        )
+
+    return redirect('admin_taxi_list')

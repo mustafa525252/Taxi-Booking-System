@@ -1,0 +1,403 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manage Taxis | TaxiBook Admin</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+
+    <style>
+        :root {
+            --gold: #d6aa57;
+            --dark: #101010;
+            --card: #191919;
+            --muted: #a5a5a5;
+        }
+
+        body {
+            background: #111;
+            color: #fff;
+            font-family: 'DM Sans', sans-serif;
+            min-height: 100vh;
+        }
+
+        .navbar {
+            background: #090909;
+            border-bottom: 1px solid rgba(214,170,87,.2);
+            padding: 17px 0;
+        }
+
+        .brand {
+            color: #fff;
+            font-weight: 700;
+            font-size: 23px;
+            letter-spacing: 2px;
+            text-decoration: none;
+        }
+
+        .brand span {
+            color: var(--gold);
+        }
+
+        .page-wrapper {
+            max-width: 1400px;
+            margin: 45px auto;
+            padding: 0 20px;
+        }
+
+        .page-heading {
+            font-family: 'Playfair Display', serif;
+            font-size: 34px;
+        }
+
+        .subtitle {
+            color: var(--muted);
+        }
+
+        .btn-gold {
+            background: var(--gold);
+            color: #111;
+            font-weight: 700;
+            border: none;
+            padding: 11px 20px;
+            border-radius: 8px;
+            text-decoration: none;
+        }
+
+        .btn-gold:hover {
+            background: #e7bd70;
+            color: #111;
+        }
+
+        .search-card, .table-card {
+            background: var(--card);
+            border: 1px solid rgba(214,170,87,.2);
+            border-radius: 13px;
+            padding: 22px;
+        }
+
+        .form-control {
+            background: #101010;
+            border: 1px solid #383838;
+            color: #fff;
+            padding: 12px;
+            border-radius: 8px;
+        }
+
+        .form-control:focus {
+            background: #101010;
+            color: #fff;
+            border-color: var(--gold);
+            box-shadow: none;
+        }
+
+        .form-control::placeholder {
+            color: #777;
+        }
+
+        .table {
+            color: #eee;
+            vertical-align: middle;
+            margin-bottom: 0;
+            white-space: nowrap;
+        }
+
+        .table thead th {
+            color: var(--gold);
+            background: #222;
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: .7px;
+            padding: 16px 13px;
+            border-bottom: 1px solid rgba(214,170,87,.3);
+        }
+
+        .table tbody td {
+            background: transparent;
+            color: #ddd;
+            padding: 17px 13px;
+            border-color: #303030;
+            font-size: 13px;
+        }
+
+        .table tbody tr:hover {
+            background: rgba(214,170,87,.04);
+        }
+
+        .taxi-number {
+            color: var(--gold);
+            font-weight: 700;
+        }
+
+        .status {
+            padding: 6px 11px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 700;
+        }
+
+        .available {
+            background: rgba(25,135,84,.15);
+            color: #50d99a;
+        }
+
+        .unavailable {
+            background: rgba(220,53,69,.15);
+            color: #ff7d89;
+        }
+
+        .action-btn {
+            width: 31px;
+            height: 31px;
+            display: inline-flex;
+            justify-content: center;
+            align-items: center;
+            border-radius: 6px;
+            text-decoration: none;
+            margin-right: 3px;
+        }
+
+        .view-btn {
+            background: rgba(13,202,240,.13);
+            color: #45d4ef;
+        }
+
+        .edit-btn {
+            background: rgba(214,170,87,.15);
+            color: var(--gold);
+        }
+
+        .delete-btn {
+            background: rgba(220,53,69,.15);
+            color: #ff7d89;
+            border: none;
+            cursor: pointer;
+        }
+
+        .empty-state {
+            padding: 55px 15px !important;
+            text-align: center;
+            color: var(--muted) !important;
+        }
+
+        .empty-state i {
+            font-size: 40px;
+            color: var(--gold);
+            margin-bottom: 15px;
+        }
+
+        .pagination-info {
+            color: var(--muted);
+            font-size: 13px;
+        }
+
+        @media(max-width: 768px) {
+            .page-heading {
+                font-size: 27px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<nav class="navbar">
+    <div class="container-fluid px-4">
+        <a href="{% url 'dashboard' %}" class="brand">
+            TAXI<span>BOOK</span>
+        </a>
+
+        <a href="{% url 'dashboard' %}" class="btn btn-outline-secondary btn-sm">
+            <i class="fa-solid fa-arrow-left me-1"></i>
+            Dashboard
+        </a>
+    </div>
+</nav>
+
+<div class="page-wrapper">
+
+    <!-- Page Heading -->
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+        <div>
+            <h1 class="page-heading mb-2">Manage Taxis</h1>
+            <p class="subtitle mb-0">
+                View and manage all registered vehicles.
+            </p>
+        </div>
+
+        <a href="{% url 'admin_add_taxi' %}" class="btn-gold">
+            <i class="fa-solid fa-plus me-2"></i>
+            Add New Taxi
+        </a>
+    </div>
+
+    <!-- Messages -->
+    {% if messages %}
+        {% for message in messages %}
+            <div class="alert alert-{{ message.tags }} alert-dismissible fade show">
+                {{ message }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+        {% endfor %}
+    {% endif %}
+
+    <!-- Search -->
+    <div class="search-card mb-4">
+        <form method="GET" action="{% url 'admin_taxi_list' %}">
+            <div class="row g-3 align-items-center">
+
+                <div class="col-md-9">
+                    <div class="input-group">
+                        <span class="input-group-text bg-dark text-warning border-secondary">
+                            <i class="fa-solid fa-magnifying-glass"></i>
+                        </span>
+
+                        <input type="text"
+                               name="search"
+                               class="form-control"
+                               placeholder="Search by taxi number, source or destination..."
+                               value="{{ search_query }}">
+                    </div>
+                </div>
+
+                <div class="col-md-3 d-flex gap-2">
+                    <button type="submit" class="btn-gold flex-grow-1">
+                        Search
+                    </button>
+
+                    <a href="{% url 'admin_taxi_list' %}" class="btn btn-outline-secondary">
+                        Reset
+                    </a>
+                </div>
+
+            </div>
+        </form>
+    </div>
+
+    <!-- Taxi Table -->
+    <div class="table-card">
+
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h5 class="mb-0">Taxi Records</h5>
+
+            <span class="pagination-info">
+                Total: {{ taxis|length }} taxi(s)
+            </span>
+        </div>
+
+        <div class="table-responsive">
+            <table class="table">
+
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>Taxi Number</th>
+                        <th>Type</th>
+                        <th>Source</th>
+                        <th>Destination</th>
+                        <th>Price</th>
+                        <th>Driver Email</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for taxi in taxis %}
+
+                    <tr>
+                        <td>{{ forloop.counter }}</td>
+
+                        <td class="taxi-number">
+                            {{ taxi.number }}
+                        </td>
+
+                        <td>{{ taxi.get_taxi_type_display }}</td>
+
+                        <td>{{ taxi.source }}</td>
+
+                        <td>{{ taxi.destination }}</td>
+
+                        <td>₹{{ taxi.price }}</td>
+
+                        <td>
+                            {% if taxi.driver %}
+                                {{ taxi.driver.user.email }}
+                            {% else %}
+                                <span class="text-secondary">Not Assigned</span>
+                            {% endif %}
+                        </td>
+
+                        <td>
+                            {% if taxi.availability %}
+                                <span class="status available">Available</span>
+                            {% else %}
+                                <span class="status unavailable">Unavailable</span>
+                            {% endif %}
+                        </td>
+
+                        <td>
+                            <a href="{% url 'admin_view_taxi' taxi.id %}"
+                               class="action-btn view-btn"
+                               title="View">
+                                <i class="fa-solid fa-eye"></i>
+                            </a>
+
+                            <a href="{% url 'admin_edit_taxi' taxi.id %}"
+                               class="action-btn edit-btn"
+                               title="Edit">
+                                <i class="fa-solid fa-pen"></i>
+                            </a>
+
+                            <form method="POST"
+                                  action="{% url 'admin_delete_taxi' taxi.id %}"
+                                  style="display:inline;"
+                                  onsubmit="return confirm('Are you sure you want to delete this taxi?');">
+                                {% csrf_token %}
+
+                                <button type="submit"
+                                        class="action-btn delete-btn"
+                                        title="Delete">
+                                    <i class="fa-solid fa-trash"></i>
+                                </button>
+                            </form>
+                        </td>
+                    </tr>
+
+                    {% empty %}
+
+                    <tr>
+                        <td colspan="9" class="empty-state">
+                            <i class="fa-solid fa-taxi d-block"></i>
+
+                            <h5>No Taxis Found</h5>
+
+                            <p class="mb-0">
+                                {% if search_query %}
+                                    No taxis match your search.
+                                {% else %}
+                                    Start by adding your first taxi.
+                                {% endif %}
+                            </p>
+                        </td>
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+            </table>
+        </div>
+
+    </div>
+
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+</body>
+</html>
