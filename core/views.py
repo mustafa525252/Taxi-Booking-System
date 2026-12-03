@@ -1660,3 +1660,47 @@ def admin_delete_taxi(request, taxi_id):
         )
 
     return redirect('admin_taxi_list')
+
+@login_required(login_url='driver_login')
+def driver_profile(request, driver_id):
+
+    driver = get_object_or_404(
+        Driver.objects.select_related('user'),
+        id=driver_id
+    )
+
+    if driver.user != request.user:
+        messages.error(request, "You are not authorized to view this profile.")
+        return redirect('driver_dashboard')
+
+    context = {
+        'driver': driver,
+    }
+
+    return render(request, 'Driver/driver_profile.html', context)
+
+
+
+@login_required(login_url='login')
+def search_taxis(request):
+
+    source = request.GET.get('source', '').strip()
+    destination = request.GET.get('destination', '').strip()
+
+    taxis = Taxi.objects.none()
+
+    if source and destination:
+        taxis = Taxi.objects.filter(
+            source__icontains=source,
+            destination__icontains=destination,
+            availability=True
+        ).select_related('driver__user')
+
+    context = {
+        'taxis': taxis,
+        'source': source,
+        'destination': destination,
+        'searched': bool(source and destination),
+    }
+
+    return render(request, 'User/search_taxis.html', context)

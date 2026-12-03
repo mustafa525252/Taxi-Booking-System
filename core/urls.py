@@ -21,12 +21,15 @@ urlpatterns = [
     path('drivers/<int:driver_id>/',views.driver_detail,name='driver_detail'),
     path('drivers/add/',views.add_driver,name='add_driver'),
     path('drivers/<int:driver_id>/delete/',views.delete_driver,name='delete_driver'),
+    # driver_profile
+    path('drivers/<int:driver_id>/profile/', views.driver_profile, name='driver_profile'),
     path('users/', views.users_page, name='users'),
     path('bookings/', views.bookings_page, name='bookings'),
     path('user-list/', views.user_list, name='user_list'),
     path('user-detail/<int:user_id>/',views.user_detail,name='user_detail'),
     path('add-customer/', views.add_customer, name='add_customer'),
     path('user-register/', views.user_register, name='user_register'),
+    path('search-taxis/', views.search_taxis, name='search_taxis'),
     #user_forgot_password
     path('user-forgot-password/',views.user_forgot_password,name='user_forgot_password'),
     path('user-verify-otp/',views.user_verify_otp,name='user_verify_otp'),
