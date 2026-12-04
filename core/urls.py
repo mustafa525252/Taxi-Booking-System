@@ -18,6 +18,9 @@ urlpatterns = [
     path('manage-taxi/edit/<int:taxi_id>/',views.admin_edit_taxi,name='admin_edit_taxi'),
     path('manage-taxi/delete/<int:taxi_id>/',views.admin_delete_taxi,name='admin_delete_taxi'),
     path('taxi-details/<int:taxi_id>/',views.taxi_details,name='taxi_details'),
+    
+    path('book-taxi/<int:taxi_id>/',views.book_taxi,name='book_taxi'),
+
     path('drivers/', views.drivers_page, name='drivers'),
     path('drivers/<int:driver_id>/',views.driver_detail,name='driver_detail'),
     path('drivers/add/',views.add_driver,name='add_driver'),

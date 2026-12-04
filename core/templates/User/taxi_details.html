@@ -301,9 +301,13 @@
                 </a>
 
                 {% if taxi.availability %}
-                    <button type="button" class="btn btn-gold" disabled>
+                    <a href="{% url 'book_taxi' taxi.id %}" class="btn btn-gold">
                         <i class="fa-solid fa-calendar-check me-2"></i>
-                        Book Now (Coming Soon)
+                        Book Now
+                    </a>
+                {% else %}
+                    <button class="btn btn-secondary" disabled>
+                        Currently Unavailable
                     </button>
                 {% endif %}
 

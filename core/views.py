@@ -13,7 +13,7 @@ from django.utils import timezone
 from django.core.mail import send_mail
 from django.contrib.auth import get_user_model
 from django.db import transaction
-from .models import AdminAccount, AdminPasswordResetOTP, CustomerProfile, Driver, UserPasswordResetOTP, DriverPasswordResetOTP, Taxi
+from .models import AdminAccount, AdminPasswordResetOTP, CustomerProfile, Driver, UserPasswordResetOTP, DriverPasswordResetOTP, Taxi, Booking
 from django.shortcuts import get_object_or_404
 import uuid
 from django.db.models import Q
@@ -1720,3 +1720,35 @@ def taxi_details(request, taxi_id):
     }
 
     return render(request, 'User/taxi_details.html', context)
+
+
+
+@login_required(login_url='login')
+def book_taxi(request, taxi_id):
+
+    taxi = get_object_or_404(Taxi, id=taxi_id, availability=True)
+
+    if request.method == 'POST':
+        booking_date = request.POST.get('booking_date')
+        booking_time = request.POST.get('booking_time')
+
+        if not booking_date or not booking_time:
+            messages.error(request, "Please select a booking date and time.")
+            return redirect('book_taxi', taxi_id=taxi.id)
+
+        Booking.objects.create(
+            customer=request.user,
+            taxi=taxi,
+            booking_date=booking_date,
+            booking_time=booking_time,
+            status='Pending'
+        )
+
+        messages.success(request, "Your taxi booking request has been submitted successfully!")
+        return redirect('user_dashboard')
+
+    context = {
+        'taxi': taxi,
+    }
+
+    return render(request, 'User/book_taxi.html', context)
