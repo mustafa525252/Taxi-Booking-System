@@ -1704,3 +1704,19 @@ def search_taxis(request):
     }
 
     return render(request, 'User/search_taxis.html', context)
+
+
+
+@login_required(login_url='login')
+def taxi_details(request, taxi_id):
+
+    taxi = get_object_or_404(
+        Taxi.objects.select_related('driver__user'),
+        id=taxi_id
+    )
+
+    context = {
+        'taxi': taxi,
+    }
+
+    return render(request, 'User/taxi_details.html', context)

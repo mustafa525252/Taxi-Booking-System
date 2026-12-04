@@ -71,6 +71,20 @@
             color: #171717;
         }
 
+        .btn-outline-gold {
+            background: transparent;
+            color: #d6ad60;
+            border: 1px solid #d6ad60;
+            font-weight: 600;
+            padding: 10px 20px;
+            transition: 0.2s ease;
+        }
+
+        .btn-outline-gold:hover {
+            background: #d6ad60;
+            color: #171717;
+        }
+
         .taxi-card {
             transition: 0.2s ease;
         }
@@ -246,6 +260,15 @@
                                             Not Assigned
                                         {% endif %}
                                     </div>
+                                </div>
+
+                                <!-- View Taxi Details Button -->
+                                <div class="col-12 mt-3">
+                                    <a href="{% url 'taxi_details' taxi.id %}"
+                                       class="btn btn-outline-gold w-100">
+                                        <i class="fa-solid fa-eye me-2"></i>
+                                        View Details
+                                    </a>
                                 </div>
 
                             </div>
