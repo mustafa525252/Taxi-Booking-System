@@ -204,6 +204,7 @@ class Taxi(models.Model):
 
 
 
+
 class Booking(models.Model):
 
     BOOKING_STATUS = [
@@ -212,7 +213,7 @@ class Booking(models.Model):
         ('Cancelled', 'Cancelled'),
     ]
 
-    customer = models.ForeignKey(
+    user = models.ForeignKey(
         settings.AUTH_USER_MODEL,
         on_delete=models.CASCADE,
         related_name='bookings'
@@ -224,8 +225,7 @@ class Booking(models.Model):
         related_name='bookings'
     )
 
-    booking_date = models.DateField()
-    booking_time = models.TimeField()
+    date = models.DateField()
 
     status = models.CharField(
         max_length=20,
@@ -236,7 +236,7 @@ class Booking(models.Model):
     created_at = models.DateTimeField(auto_now_add=True)
 
     def __str__(self):
-        return f"{self.customer.username} - {self.taxi.number}"
+        return f"{self.user.username} - {self.taxi.number}"
 
     class Meta:
         db_table = 'booking'

@@ -681,6 +681,98 @@
         height: 38px;
     }
 }
+
+/* ==========================================
+   TAXIBOOK - PREMIUM SCROLLING BACKGROUND
+========================================== */
+
+html {
+    scroll-behavior: smooth;
+}
+
+body {
+    position: relative;
+    isolation: isolate;
+    background: transparent;
+}
+
+/* Fixed luxury car background */
+body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+
+    background-image:
+        linear-gradient(
+            135deg,
+            rgba(15, 15, 13, 0.58),
+            rgba(15, 15, 13, 0.48)
+        ),
+        url("https://images.unsplash.com/photo-1503376780353-7e6692767b70?auto=format&fit=crop&w=2000&q=90");
+
+    background-position: center;
+    background-size: cover;
+    background-repeat: no-repeat;
+
+    transform: scale(1.03);
+}
+
+/* Transparent premium section overlays */
+.trust-strip {
+    background: rgba(23, 23, 20, 0.88);
+}
+
+.about-section,
+.why-section {
+    background: rgba(247, 245, 239, 0.91);
+}
+
+.fleet-section,
+.testimonial-section {
+    background: rgba(255, 255, 255, 0.90);
+}
+
+.process-section,
+.footer {
+    background: rgba(23, 23, 20, 0.92);
+}
+
+/* Slight glass effect */
+.about-section,
+.fleet-section,
+.why-section,
+.testimonial-section,
+.process-section {
+    backdrop-filter: blur(2px);
+    -webkit-backdrop-filter: blur(2px);
+}
+
+/* Preserve the hero and CTA images */
+.hero,
+.cta-section {
+    background-attachment: scroll;
+}
+
+/* Mobile optimization */
+@media (max-width: 768px) {
+    body::before {
+        background-position: center;
+        background-size: cover;
+        transform: none;
+    }
+
+    .about-section,
+    .fleet-section,
+    .why-section,
+    .testimonial-section,
+    .process-section {
+        backdrop-filter: none;
+        -webkit-backdrop-filter: none;
+    }
+}
+
     </style>
 </head>
 

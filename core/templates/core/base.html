@@ -1,0 +1,593 @@
+<!-- Admin Dashboard -->
+
+
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>{% block title %}Admin Panel | TaxiBook{% endblock %}</title>
+
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+
+    <style>
+        :root {
+            --taxi-bg: #f5f6f8;
+            --taxi-sidebar: #ffffff;
+            --taxi-card: #ffffff;
+            --taxi-surface: #f9fafb;
+            --taxi-border: #e5e7eb;
+            --taxi-gold: #c49a43;
+            --taxi-gold-light: #a9802e;
+            --taxi-text: #20242a;
+            --taxi-muted: #747b84;
+            --taxi-danger: #dc6262;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            background: var(--taxi-bg);
+            color: var(--taxi-text);
+            font-family: Arial, sans-serif;
+            overflow-x: hidden;
+        }
+
+        /* SIDEBAR */
+
+        .sidebar {
+            width: 250px;
+            height: 100vh;
+            position: fixed;
+            top: 0;
+            left: 0;
+            background: var(--taxi-sidebar);
+            padding: 28px 18px;
+            border-right: 1px solid var(--taxi-border);
+            display: flex;
+            flex-direction: column;
+            z-index: 1050;
+            transition: transform 0.3s ease;
+        }
+
+        .brand {
+            color: var(--taxi-gold);
+            font-size: 23px;
+            font-weight: bold;
+            margin-bottom: 42px;
+            letter-spacing: 1px;
+        }
+
+        .brand i {
+            margin-right: 7px;
+        }
+
+        .sidebar-menu {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .sidebar a,
+        .sidebar-option {
+            display: flex;
+            align-items: center;
+            color: #626b75;
+            text-decoration: none;
+            padding: 13px 15px;
+            border-radius: 8px;
+            margin-bottom: 10px;
+            transition: 0.2s ease;
+        }
+
+        .sidebar a.active,
+        .sidebar a:hover {
+            background: #f8f2e7;
+            color: var(--taxi-gold-light);
+        }
+
+        .sidebar-option {
+            cursor: default;
+        }
+
+        .coming-soon {
+            margin-left: auto;
+            font-size: 10px;
+            color: var(--taxi-gold-light);
+            background: #f8f2e7;
+            padding: 3px 7px;
+            border-radius: 5px;
+        }
+
+        .sidebar .logout-link {
+            margin-top: auto;
+            color: var(--taxi-danger);
+        }
+
+        .sidebar .logout-link:hover {
+            background: #fff1f1;
+            color: #c94b4b;
+        }
+
+        .sidebar-overlay {
+            display: none;
+        }
+
+        /* MAIN CONTENT */
+
+        .main-content {
+            margin-left: 250px;
+            min-height: 100vh;
+            min-width: 0;
+            padding: 30px;
+        }
+
+        /* TOP NAVBAR */
+
+        .top-navbar {
+            min-height: 76px;
+            background: var(--taxi-card);
+            border: 1px solid var(--taxi-border);
+            border-radius: 12px;
+            padding: 12px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 30px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.025);
+        }
+
+        .navbar-left,
+        .navbar-right {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            min-width: 0;
+        }
+
+        .navbar-title {
+            color: var(--taxi-text);
+            font-size: 20px;
+            font-weight: bold;
+            margin: 0 0 4px;
+        }
+
+        .navbar-subtitle {
+            color: var(--taxi-muted);
+            font-size: 12px;
+        }
+
+        .menu-toggle {
+            display: none;
+            flex-shrink: 0;
+            background: #f8f2e7;
+            border: 1px solid #eadbb9;
+            color: var(--taxi-gold-light);
+            padding: 9px 12px;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+
+        /* ADMIN PROFILE */
+
+        .admin-profile {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            background: var(--taxi-surface);
+            border: 1px solid var(--taxi-border);
+            padding: 8px 14px;
+            border-radius: 12px;
+            max-width: 240px;
+        }
+
+        .admin-avatar {
+            width: 45px;
+            height: 45px;
+            flex-shrink: 0;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 2px solid var(--taxi-gold);
+        }
+
+        .default-avatar {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #f8f2e7;
+            color: var(--taxi-gold-light);
+            font-size: 19px;
+        }
+
+        .admin-details {
+            display: flex;
+            flex-direction: column;
+            min-width: 0;
+        }
+
+        .admin-name {
+            color: var(--taxi-text);
+            font-size: 13px;
+            font-weight: bold;
+            overflow-wrap: anywhere;
+        }
+
+        .admin-details small {
+            color: var(--taxi-gold-light);
+            font-size: 11px;
+        }
+
+        /* COMMON BUTTON */
+
+        .btn-gold {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            background: var(--taxi-gold);
+            color: #ffffff;
+            border: none;
+            border-radius: 8px;
+            padding: 10px 18px;
+            font-weight: 600;
+            text-decoration: none;
+            transition: 0.2s ease;
+        }
+
+        .btn-gold:hover {
+            background: var(--taxi-gold-light);
+            color: #ffffff;
+            transform: translateY(-2px);
+        }
+
+        /* RESPONSIVE */
+
+        @media (max-width: 768px) {
+
+            .sidebar {
+                transform: translateX(-100%);
+            }
+
+            .sidebar.show {
+                transform: translateX(0);
+            }
+
+            .sidebar-overlay.show {
+                display: block;
+                position: fixed;
+                inset: 0;
+                background: rgba(0,0,0,0.35);
+                z-index: 1040;
+            }
+
+            .main-content {
+                margin-left: 0;
+                padding: 16px;
+            }
+
+            .menu-toggle {
+                display: inline-block;
+            }
+
+            .top-navbar {
+                padding: 12px;
+            }
+
+            .navbar-title {
+                font-size: 17px;
+            }
+
+            .admin-profile {
+                padding: 6px 9px;
+                gap: 8px;
+            }
+
+            .admin-avatar {
+                width: 38px;
+                height: 38px;
+            }
+
+            .admin-name {
+                font-size: 12px;
+            }
+        }
+
+        @media (max-width: 480px) {
+
+            .main-content {
+                padding: 12px;
+            }
+
+            .top-navbar {
+                flex-direction: column;
+                align-items: stretch;
+                gap: 13px;
+                padding: 13px;
+                margin-bottom: 22px;
+            }
+
+            .navbar-left {
+                width: 100%;
+                gap: 10px;
+                align-items: center;
+            }
+
+            .navbar-title {
+                font-size: 16px;
+            }
+
+            .navbar-subtitle {
+                font-size: 11px;
+            }
+
+            .navbar-right {
+                width: 100%;
+            }
+
+            .admin-profile {
+                width: 100%;
+                max-width: none;
+                padding: 9px 12px;
+            }
+
+            .admin-avatar {
+                width: 40px;
+                height: 40px;
+            }
+
+            .admin-name {
+                font-size: 13px;
+            }
+        }
+
+        /* ACCESSIBILITY */
+
+        button:focus-visible,
+        a:focus-visible {
+            outline: 2px solid var(--taxi-gold-light);
+            outline-offset: 3px;
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            *,
+            *::before,
+            *::after {
+                transition-duration: 0.01ms !important;
+                animation-duration: 0.01ms !important;
+            }
+        }
+
+        /* PAGE-SPECIFIC CSS */
+
+        {% block extra_css %}{% endblock %}
+
+    </style>
+
+</head>
+
+<body>
+
+    <!-- SIDEBAR -->
+
+    <aside class="sidebar" id="adminSidebar">
+
+        <div class="brand">
+            <i class="fa-solid fa-taxi"></i>
+            TAXIBOOK
+        </div>
+
+        <div class="sidebar-menu">
+
+            <a href="{% url 'dashboard' %}"
+               class="{% if request.resolver_match.url_name == 'dashboard' %}active{% endif %}">
+                <i class="fa-solid fa-gauge-high me-2"></i>
+                Dashboard
+            </a>
+
+            <a href="{% url 'drivers' %}"
+               class="{% if request.resolver_match.url_name == 'drivers' %}active{% endif %}">
+                <i class="fa-solid fa-id-card me-2"></i>
+                Drivers
+            </a>
+
+            <a href="{% url 'user_list' %}"
+               class="{% if request.resolver_match.url_name == 'user_list' %}active{% endif %}">
+                <i class="fa-solid fa-users me-2"></i>
+                Users
+            </a>
+
+            <div class="sidebar-option">
+                <i class="fa-solid fa-calendar-check me-2"></i>
+                Bookings
+                <span class="coming-soon">Soon</span>
+            </div>
+
+            <a href="{% url 'admin_add_taxi' %}"
+               class="{% if request.resolver_match.url_name == 'admin_add_taxi' %}active{% endif %}">
+                <i class="fa-solid fa-taxi me-2"></i>
+                Add Taxi
+            </a>
+
+            <a href="{% url 'admin_taxi_list' %}"
+               class="{% if request.resolver_match.url_name == 'admin_taxi_list' %}active{% endif %}">
+                <i class="fa-solid fa-car-side me-2"></i>
+                Manage Taxis
+            </a>
+
+        </div>
+
+        <a href="{% url 'logout' %}" class="logout-link">
+            <i class="fa-solid fa-right-from-bracket me-2"></i>
+            Logout
+        </a>
+
+    </aside>
+
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+    <!-- MAIN CONTENT -->
+
+    <main class="main-content">
+
+        <!-- COMMON TOP NAVBAR -->
+
+        <nav class="top-navbar">
+
+            <div class="navbar-left">
+
+                <button class="menu-toggle"
+                        id="menuToggle"
+                        type="button"
+                        aria-label="Toggle navigation"
+                        aria-controls="adminSidebar"
+                        aria-expanded="false">
+
+                    <i class="fa-solid fa-bars"></i>
+
+                </button>
+
+                <div>
+                    <h4 class="navbar-title">
+                        {% block page_heading %}Admin Panel{% endblock %}
+                    </h4>
+
+                    <small class="navbar-subtitle">
+                        {% block page_subtitle %}
+                            Welcome to your TaxiBook administration panel.
+                        {% endblock %}
+                    </small>
+                </div>
+
+            </div>
+
+            <div class="navbar-right">
+
+                <div class="admin-profile">
+
+                    {% if admin_profile %}
+
+                        <img src="{{ admin_profile.url }}"
+                             alt="Admin Profile"
+                             class="admin-avatar">
+
+                    {% else %}
+
+                        <div class="admin-avatar default-avatar">
+                            <i class="fa-solid fa-user-shield"></i>
+                        </div>
+
+                    {% endif %}
+
+                    <div class="admin-details">
+
+                        <span class="admin-name">
+                            {{ admin_name|default:"Administrator" }}
+                        </span>
+
+                        <small>Administrator</small>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </nav>
+
+        <!-- PAGE CONTENT -->
+
+        {% block content %}
+        {% endblock %}
+
+    </main>
+
+    <!-- MOBILE SIDEBAR JAVASCRIPT -->
+
+    <script>
+
+        const menuToggle = document.getElementById('menuToggle');
+        const adminSidebar = document.getElementById('adminSidebar');
+        const sidebarOverlay = document.getElementById('sidebarOverlay');
+
+        function openSidebar() {
+
+            adminSidebar.classList.add('show');
+            sidebarOverlay.classList.add('show');
+
+            menuToggle.setAttribute('aria-expanded', 'true');
+
+            menuToggle.innerHTML =
+                '<i class="fa-solid fa-xmark"></i>';
+
+        }
+
+        function closeSidebar() {
+
+            adminSidebar.classList.remove('show');
+            sidebarOverlay.classList.remove('show');
+
+            menuToggle.setAttribute('aria-expanded', 'false');
+
+            menuToggle.innerHTML =
+                '<i class="fa-solid fa-bars"></i>';
+
+        }
+
+        menuToggle.addEventListener('click', function () {
+
+            if (adminSidebar.classList.contains('show')) {
+                closeSidebar();
+            } else {
+                openSidebar();
+            }
+
+        });
+
+        sidebarOverlay.addEventListener('click', closeSidebar);
+
+        adminSidebar.querySelectorAll('a').forEach(function (link) {
+
+            link.addEventListener('click', function () {
+
+                if (window.innerWidth <= 768) {
+                    closeSidebar();
+                }
+
+            });
+
+        });
+
+        window.addEventListener('resize', function () {
+
+            if (window.innerWidth > 768) {
+                closeSidebar();
+            }
+
+        });
+
+        document.addEventListener('keydown', function (event) {
+
+            if (event.key === 'Escape') {
+                closeSidebar();
+            }
+
+        });
+
+    </script>
+
+    <!-- PAGE-SPECIFIC JAVASCRIPT -->
+
+    {% block extra_js %}{% endblock %}
+
+</body>
+</html>

@@ -1,857 +1,764 @@
 
+{% extends 'core/base.html' %}
 {% load static %}
-<!DOCTYPE html>
-<html lang="en">
 
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+{% block title %}Dashboard | TaxiBook Admin{% endblock %}
 
-    <title>Admin Dashboard | TaxiBook</title>
+{% block page_heading %}Dashboard{% endblock %}
+{% block page_subtitle %}Your central command centre for TaxiBook operations.{% endblock %}
 
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+{% block extra_css %}
+<style>
+    :root {
+        --dash-navy: #172438;
+        --dash-navy-light: #223650;
+        --dash-gold: #bd9446;
+        --dash-gold-light: #f5ecd9;
+        --dash-text: #202b3a;
+        --dash-muted: #8490a0;
+        --dash-border: #e9edf2;
+    }
 
-    <style>
-        :root {
-            --taxi-bg: #f5f6f8;
-            --taxi-sidebar: #ffffff;
-            --taxi-card: #ffffff;
-            --taxi-surface: #f9fafb;
-            --taxi-border: #e5e7eb;
-            --taxi-gold: #c49a43;
-            --taxi-gold-light: #a9802e;
-            --taxi-text: #20242a;
-            --taxi-muted: #747b84;
-            --taxi-danger: #dc6262;
+    .dashboard-wrapper {
+        max-width: 1500px;
+        margin: auto;
+    }
+
+    /* Welcome Banner */
+
+    .welcome-banner {
+        position: relative;
+        overflow: hidden;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 25px;
+        padding: 35px 38px;
+        border-radius: 18px;
+        background: linear-gradient(115deg, #172438 0%, #263d59 70%, #304964 100%);
+        margin-bottom: 30px;
+        box-shadow: 0 10px 30px rgba(23, 36, 56, .12);
+    }
+
+    .welcome-banner::before {
+        content: "";
+        position: absolute;
+        width: 300px;
+        height: 300px;
+        right: 8%;
+        top: -180px;
+        border: 1px solid rgba(255,255,255,.10);
+        border-radius: 50%;
+    }
+
+    .welcome-banner::after {
+        content: "";
+        position: absolute;
+        width: 220px;
+        height: 220px;
+        right: 12%;
+        bottom: -165px;
+        border: 1px solid rgba(255,255,255,.10);
+        border-radius: 50%;
+    }
+
+    .welcome-content {
+        position: relative;
+        z-index: 2;
+    }
+
+    .welcome-label {
+        color: #e3c98f;
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: 2px;
+        text-transform: uppercase;
+        margin-bottom: 12px;
+    }
+
+    .welcome-banner h2 {
+        color: #fff;
+        font-size: 29px;
+        font-weight: 700;
+        margin-bottom: 10px;
+    }
+
+    .welcome-banner p {
+        color: #c3ceda;
+        font-size: 14px;
+        margin-bottom: 18px;
+        max-width: 580px;
+        line-height: 1.7;
+    }
+
+    .welcome-email {
+        color: #e5d1a7;
+        font-size: 12px;
+    }
+
+    .welcome-email i {
+        margin-right: 7px;
+    }
+
+    .welcome-decoration {
+        position: relative;
+        z-index: 2;
+        width: 105px;
+        height: 105px;
+        flex-shrink: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 50%;
+        background: rgba(255,255,255,.07);
+        border: 1px solid rgba(225,199,143,.35);
+        color: #e2c17c;
+        font-size: 43px;
+    }
+
+    /* Section Heading */
+
+    .section-heading {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 15px;
+        margin: 32px 0 18px;
+    }
+
+    .section-heading h5 {
+        color: var(--dash-text);
+        font-size: 17px;
+        font-weight: 700;
+        margin: 0;
+    }
+
+    .section-heading p {
+        color: var(--dash-muted);
+        font-size: 12px;
+        margin: 5px 0 0;
+    }
+
+    .section-tag {
+        background: var(--dash-gold-light);
+        color: #8e6b2e;
+        padding: 7px 12px;
+        border-radius: 20px;
+        font-size: 11px;
+        font-weight: 700;
+    }
+
+    /* Statistics Cards */
+
+    .stat-card {
+        position: relative;
+        overflow: hidden;
+        height: 100%;
+        background: #fff;
+        border: 1px solid var(--dash-border);
+        border-radius: 15px;
+        padding: 23px;
+        transition: all .25s ease;
+        box-shadow: 0 3px 14px rgba(20, 35, 55, .025);
+    }
+
+    .stat-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 12px 25px rgba(20, 35, 55, .07);
+        border-color: #d9c18f;
+    }
+
+    .stat-top {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 24px;
+    }
+
+    .stat-icon {
+        width: 49px;
+        height: 49px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 13px;
+        font-size: 20px;
+    }
+
+    .icon-users {
+        background: #edf2fb;
+        color: #5276b5;
+    }
+
+    .icon-drivers {
+        background: #f5eddf;
+        color: #a17b35;
+    }
+
+    .icon-bookings {
+        background: #eaf5ef;
+        color: #438b67;
+    }
+
+    .icon-revenue {
+        background: #f5ebf4;
+        color: #95638e;
+    }
+
+    .stat-label {
+        color: var(--dash-muted);
+        font-size: 12px;
+        font-weight: 600;
+        margin-bottom: 7px;
+    }
+
+    .stat-value {
+        color: var(--dash-text);
+        font-size: 29px;
+        font-weight: 800;
+        letter-spacing: -.7px;
+        margin: 0;
+    }
+
+    .stat-footer {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        margin-top: 13px;
+        color: var(--dash-muted);
+        font-size: 11px;
+    }
+
+    .stat-footer i {
+        color: var(--dash-gold);
+    }
+
+    /* Main Panels */
+
+    .content-panel {
+        height: 100%;
+        background: #fff;
+        border: 1px solid var(--dash-border);
+        border-radius: 15px;
+        padding: 25px;
+        box-shadow: 0 3px 14px rgba(20, 35, 55, .025);
+    }
+
+    .panel-heading {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin-bottom: 23px;
+    }
+
+    .panel-icon {
+        width: 40px;
+        height: 40px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: var(--dash-gold-light);
+        color: #9b752f;
+        border-radius: 11px;
+        font-size: 16px;
+    }
+
+    .panel-heading h6 {
+        color: var(--dash-text);
+        font-weight: 700;
+        margin: 0;
+        font-size: 14px;
+    }
+
+    .panel-heading small {
+        display: block;
+        color: var(--dash-muted);
+        font-size: 11px;
+        margin-top: 4px;
+    }
+
+    /* System Status */
+
+    .system-status {
+        display: flex;
+        flex-direction: column;
+        gap: 0;
+    }
+
+    .status-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 14px 0;
+        border-bottom: 1px solid #f0f2f5;
+    }
+
+    .status-row:last-child {
+        border-bottom: none;
+        padding-bottom: 0;
+    }
+
+    .status-left {
+        display: flex;
+        align-items: center;
+        gap: 11px;
+        min-width: 0;
+    }
+
+    .status-indicator {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        flex-shrink: 0;
+    }
+
+    .status-indicator.active {
+        background: #39a875;
+        box-shadow: 0 0 0 4px #e8f6ef;
+    }
+
+    .status-indicator.pending {
+        background: #d7a441;
+        box-shadow: 0 0 0 4px #fbf3e3;
+    }
+
+    .status-name {
+        color: #465366;
+        font-size: 12px;
+        font-weight: 600;
+    }
+
+    .status-label {
+        font-size: 10px;
+        font-weight: 700;
+        padding: 5px 9px;
+        border-radius: 20px;
+        white-space: nowrap;
+    }
+
+    .status-label.active {
+        color: #268355;
+        background: #e8f6ef;
+    }
+
+    .status-label.pending {
+        color: #a47b2c;
+        background: #fbf3e3;
+    }
+
+    /* Quick Actions */
+
+    .quick-action {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        padding: 15px;
+        border: 1px solid var(--dash-border);
+        border-radius: 11px;
+        text-decoration: none;
+        margin-bottom: 12px;
+        transition: all .2s ease;
+        background: #fff;
+    }
+
+    .quick-action:last-child {
+        margin-bottom: 0;
+    }
+
+    .quick-action:hover {
+        background: #fcfaf5;
+        border-color: #d8c18e;
+        transform: translateX(4px);
+    }
+
+    .action-icon {
+        width: 43px;
+        height: 43px;
+        flex-shrink: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 11px;
+        background: var(--dash-navy);
+        color: #e8ca8d;
+        font-size: 17px;
+    }
+
+    .action-details {
+        flex: 1;
+        min-width: 0;
+    }
+
+    .action-details strong {
+        display: block;
+        color: var(--dash-text);
+        font-size: 12px;
+        margin-bottom: 4px;
+    }
+
+    .action-details small {
+        color: var(--dash-muted);
+        font-size: 10px;
+    }
+
+    .action-arrow {
+        color: #a9b1bc;
+        font-size: 13px;
+    }
+
+    /* Responsive */
+
+    @media (max-width: 768px) {
+        .welcome-banner {
+            padding: 26px 22px;
         }
 
-        * {
-            box-sizing: border-box;
-        }
-
-        body {
-            margin: 0;
-            min-height: 100vh;
-            background: var(--taxi-bg);
-            color: var(--taxi-text);
-            font-family: Arial, sans-serif;
-            overflow-x: hidden;
-        }
-
-        /* SIDEBAR */
-
-        .sidebar {
-            width: 250px;
-            height: 100vh;
-            position: fixed;
-            top: 0;
-            left: 0;
-            background: var(--taxi-sidebar);
-            padding: 28px 18px;
-            border-right: 1px solid var(--taxi-border);
-            display: flex;
-            flex-direction: column;
-            z-index: 1050;
-            transition: transform 0.3s ease;
-        }
-
-        .brand {
-            color: var(--taxi-gold);
+        .welcome-banner h2 {
             font-size: 23px;
-            font-weight: bold;
-            margin-bottom: 42px;
-            letter-spacing: 1px;
         }
 
-        .brand i {
-            margin-right: 7px;
+        .welcome-decoration {
+            width: 75px;
+            height: 75px;
+            font-size: 30px;
         }
 
-        .sidebar-menu {
-            display: flex;
-            flex-direction: column;
+        .stat-card {
+            padding: 19px;
         }
 
-        .sidebar a,
-        .sidebar-option {
-            display: flex;
-            align-items: center;
-            color: #626b75;
-            text-decoration: none;
-            padding: 13px 15px;
-            border-radius: 8px;
-            margin-bottom: 10px;
-            transition: 0.2s ease;
+        .stat-value {
+            font-size: 25px;
         }
 
-        .sidebar a.active,
-        .sidebar a:hover {
-            background: #f8f2e7;
-            color: var(--taxi-gold-light);
+        .content-panel {
+            padding: 20px;
+        }
+    }
+
+    @media (max-width: 480px) {
+        .welcome-banner {
+            padding: 23px 19px;
         }
 
-        .sidebar-option {
-            cursor: default;
-        }
-
-        .coming-soon {
-            margin-left: auto;
-            font-size: 10px;
-            color: var(--taxi-gold-light);
-            background: #f8f2e7;
-            padding: 3px 7px;
-            border-radius: 5px;
-        }
-
-        .sidebar .logout-link {
-            margin-top: auto;
-            color: var(--taxi-danger);
-        }
-
-        .sidebar .logout-link:hover {
-            background: #fff1f1;
-            color: #c94b4b;
-        }
-
-        .sidebar-overlay {
+        .welcome-decoration {
             display: none;
         }
 
-        /* MAIN CONTENT */
-
-        .main-content {
-            margin-left: 250px;
-            min-height: 100vh;
-            min-width: 0;
-            padding: 30px;
+        .welcome-banner h2 {
+            font-size: 21px;
         }
 
-        /* TOP NAVBAR */
-
-        .top-navbar {
-            min-height: 76px;
-            background: var(--taxi-card);
-            border: 1px solid var(--taxi-border);
-            border-radius: 12px;
-            padding: 12px 20px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            gap: 15px;
-            margin-bottom: 30px;
-            box-shadow: 0 2px 10px rgba(0,0,0,0.025);
-        }
-
-        .navbar-left,
-        .navbar-right {
-            display: flex;
-            align-items: center;
-            gap: 15px;
-            min-width: 0;
-        }
-
-        .navbar-title {
-            color: var(--taxi-text);
-            font-size: 20px;
-            font-weight: bold;
-            margin: 0 0 4px;
-        }
-
-        .navbar-subtitle {
-            color: var(--taxi-muted);
-            font-size: 12px;
-        }
-
-        .menu-toggle {
-            display: none;
-            flex-shrink: 0;
-            background: #f8f2e7;
-            border: 1px solid #eadbb9;
-            color: var(--taxi-gold-light);
-            padding: 9px 12px;
-            border-radius: 8px;
-            cursor: pointer;
-        }
-
-        /* ADMIN PROFILE */
-
-        .admin-profile {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            background: var(--taxi-surface);
-            border: 1px solid var(--taxi-border);
-            padding: 8px 14px;
-            border-radius: 12px;
-            max-width: 240px;
-        }
-
-        .admin-avatar {
-            width: 45px;
-            height: 45px;
-            flex-shrink: 0;
-            border-radius: 50%;
-            object-fit: cover;
-            border: 2px solid var(--taxi-gold);
-        }
-
-        .default-avatar {
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            background: #f8f2e7;
-            color: var(--taxi-gold-light);
-            font-size: 19px;
-        }
-
-        .admin-details {
-            display: flex;
-            flex-direction: column;
-            min-width: 0;
-        }
-
-        .admin-name {
-            color: var(--taxi-text);
-            font-size: 13px;
-            font-weight: bold;
-            overflow-wrap: anywhere;
-        }
-
-        .admin-details small {
-            color: var(--taxi-gold-light);
-            font-size: 11px;
-        }
-
-        /* DASHBOARD CARDS */
-
-        .dashboard-card {
-            background: var(--taxi-card);
-            border: 1px solid var(--taxi-border);
-            border-radius: 14px;
-            padding: 24px;
-            height: 100%;
-            transition: 0.25s ease;
-            box-shadow: 0 2px 10px rgba(0,0,0,0.025);
-        }
-
-        .dashboard-card:hover {
-            transform: translateY(-3px);
-            border-color: #d7bd84;
-            box-shadow: 0 8px 20px rgba(0,0,0,0.045);
-        }
-
-        .card-icon {
-            width: 48px;
-            height: 48px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            border-radius: 12px;
-            background: #f8f2e7;
-            color: var(--taxi-gold-light);
-            font-size: 20px;
-            margin-bottom: 18px;
-        }
-
-        .dashboard-card h3 {
-            color: var(--taxi-text);
-            font-size: 28px;
-            font-weight: bold;
-            margin-bottom: 5px;
-        }
-
-        .dashboard-card p {
-            color: var(--taxi-muted);
-            font-size: 13px;
-            margin: 0;
-        }
-
-        .stat-note {
-            display: inline-block;
-            margin-top: 9px;
-            font-size: 11px;
-        }
-
-        /* WELCOME PANEL */
-
-        .welcome-panel {
-            margin-top: 28px;
-            background: linear-gradient(120deg, #fffaf0, #ffffff);
-            border: 1px solid #eadbb9;
-            padding: 28px;
-            border-radius: 14px;
-        }
-
-        .welcome-panel h4 {
-            color: var(--taxi-gold-light);
-            font-weight: bold;
-            margin-bottom: 12px;
-        }
-
-        .welcome-panel p {
-            font-size: 14px;
-            color: var(--taxi-muted);
-        }
-
-        .section-title {
-            color: var(--taxi-text);
-            margin: 35px 0 18px;
-            font-size: 20px;
-            font-weight: bold;
-        }
-
-        /* SYSTEM STATUS */
-
-        .status-item {
-            display: flex;
+        .section-heading {
             align-items: flex-start;
-            gap: 10px;
-            color: var(--taxi-muted);
-            font-size: 14px;
-            margin-bottom: 14px;
         }
 
-        .status-item:last-child {
-            margin-bottom: 0;
+        .section-tag {
+            font-size: 10px;
         }
+    }
+</style>
+{% endblock %}
 
-        .status-item i {
-            margin-top: 3px;
-        }
 
-        /* BUTTONS */
+{% block content %}
+<div class="dashboard-wrapper">
 
-        .btn-gold {
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            background: var(--taxi-gold);
-            color: #ffffff;
-            border: none;
-            border-radius: 8px;
-            padding: 10px 18px;
-            font-weight: 600;
-            text-decoration: none;
-            transition: 0.2s ease;
-        }
+    <!-- Welcome Banner -->
 
-        .btn-gold:hover {
-            background: var(--taxi-gold-light);
-            color: #ffffff;
-            transform: translateY(-2px);
-        }
+    <section class="welcome-banner">
 
-        /* RESPONSIVE */
+        <div class="welcome-content">
 
-        @media (max-width: 768px) {
+            <div class="welcome-label">
+                <i class="fa-solid fa-crown me-1"></i>
+                TaxiBook Administration
+            </div>
 
-            .sidebar {
-                transform: translateX(-100%);
-            }
+            <h2>Welcome back, {{ admin_name }}!</h2>
 
-            .sidebar.show {
-                transform: translateX(0);
-            }
+            <p>
+                Manage your taxi fleet, drivers and customers from one place.
+                Here's a quick overview of your platform.
+            </p>
 
-            .sidebar-overlay.show {
-                display: block;
-                position: fixed;
-                inset: 0;
-                background: rgba(0,0,0,0.35);
-                z-index: 1040;
-            }
+            <div class="welcome-email">
+                <i class="fa-regular fa-envelope"></i>
+                {{ admin_email|default:"Administrator account" }}
+            </div>
 
-            .main-content {
-                margin-left: 0;
-                padding: 16px;
-            }
+        </div>
 
-            .menu-toggle {
-                display: inline-block;
-            }
-
-            .top-navbar {
-                padding: 12px;
-            }
-
-            .navbar-title {
-                font-size: 17px;
-            }
-
-            .admin-profile {
-                padding: 6px 9px;
-                gap: 8px;
-            }
-
-            .admin-avatar {
-                width: 38px;
-                height: 38px;
-            }
-
-            .admin-name {
-                font-size: 12px;
-            }
-
-            .dashboard-card {
-                padding: 18px;
-            }
-
-            .dashboard-card h3 {
-                font-size: 25px;
-            }
-
-            .section-title {
-                font-size: 19px;
-                margin-top: 28px;
-            }
-
-            .row {
-                --bs-gutter-x: 14px;
-                --bs-gutter-y: 14px;
-            }
-        }
-
-        @media (max-width: 480px) {
-
-            .main-content {
-                padding: 12px;
-            }
-
-            .top-navbar {
-                flex-direction: column;
-                align-items: stretch;
-                gap: 13px;
-                padding: 13px;
-                margin-bottom: 22px;
-            }
-
-            .navbar-left {
-                width: 100%;
-                gap: 10px;
-                align-items: center;
-            }
-
-            .navbar-title {
-                font-size: 16px;
-            }
-
-            .navbar-subtitle {
-                font-size: 11px;
-            }
-
-            .navbar-right {
-                width: 100%;
-            }
-
-            .admin-profile {
-                width: 100%;
-                max-width: none;
-                padding: 9px 12px;
-            }
-
-            .admin-avatar {
-                width: 40px;
-                height: 40px;
-            }
-
-            .admin-name {
-                font-size: 13px;
-            }
-
-            .dashboard-card {
-                padding: 18px;
-                border-radius: 12px;
-            }
-
-            .dashboard-card h3 {
-                font-size: 24px;
-            }
-
-            .welcome-panel {
-                padding: 20px;
-            }
-
-            .welcome-panel h4 {
-                font-size: 18px;
-            }
-
-            .welcome-panel p {
-                font-size: 13px;
-            }
-        }
-
-        /* ACCESSIBILITY */
-
-        button:focus-visible,
-        a:focus-visible {
-            outline: 2px solid var(--taxi-gold-light);
-            outline-offset: 3px;
-        }
-
-        @media (prefers-reduced-motion: reduce) {
-            *,
-            *::before,
-            *::after {
-                transition-duration: 0.01ms !important;
-                animation-duration: 0.01ms !important;
-            }
-        }
-    </style>
-</head>
-
-<body>
-
-    <!-- SIDEBAR -->
-
-    <aside class="sidebar" id="adminSidebar">
-
-        <div class="brand">
+        <div class="welcome-decoration">
             <i class="fa-solid fa-taxi"></i>
-            TAXIBOOK
         </div>
 
-        <div class="sidebar-menu">
+    </section>
 
-            <a href="{% url 'dashboard' %}" class="active">
-                <i class="fa-solid fa-gauge-high me-2"></i>
-                Dashboard
-            </a>
 
-            <a href="{% url 'drivers' %}">
-                <i class="fa-solid fa-id-card me-2"></i>
-                Drivers
-            </a>
+    <!-- Statistics -->
 
-            <a href="{% url 'user_list' %}">
-                <i class="fa-solid fa-users me-2"></i>
-                Users
-            </a>
-
-            <div class="sidebar-option">
-                <i class="fa-solid fa-calendar-check me-2"></i>
-                Bookings
-                <span class="coming-soon">Soon</span>
-            </div>
-
-            <a href="{% url 'admin_add_taxi' %}">
-                <i class="fa-solid fa-taxi me-2"></i>
-                Taxi
-            </a>
-            <a href="{% url 'admin_taxi_list' %}">
-                <i class="fa-solid fa-taxi me-2"></i>
-                Manage Taxis
-            </a>
-
+    <div class="section-heading">
+        <div>
+            <h5>Platform Overview</h5>
+            <p>Key statistics of your TaxiBook platform</p>
         </div>
 
-        <a href="{% url 'logout' %}" class="logout-link">
-            <i class="fa-solid fa-right-from-bracket me-2"></i>
-            Logout
-        </a>
+        <span class="section-tag">
+            <i class="fa-solid fa-chart-line me-1"></i>
+            Overview
+        </span>
+    </div>
 
-    </aside>
+    <div class="row g-4">
 
-    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+        <!-- Users -->
 
-    <!-- MAIN CONTENT -->
+        <div class="col-12 col-sm-6 col-xl-3">
+            <div class="stat-card">
 
-    <main class="main-content">
-
-        <!-- NAVBAR -->
-
-        <nav class="top-navbar">
-
-            <div class="navbar-left">
-
-                <button class="menu-toggle"
-                        id="menuToggle"
-                        type="button"
-                        aria-label="Toggle navigation"
-                        aria-controls="adminSidebar"
-                        aria-expanded="false">
-
-                    <i class="fa-solid fa-bars"></i>
-
-                </button>
-
-                <div>
-                    <h4 class="navbar-title">Admin Dashboard</h4>
-
-                    <small class="navbar-subtitle">
-                        Welcome back! Here's your system overview.
-                    </small>
-                </div>
-
-            </div>
-
-            <div class="navbar-right">
-
-                <div class="admin-profile">
-
-                    {% if admin_profile %}
-
-                        <img src="{{ admin_profile.url }}"
-                             alt="Admin Profile"
-                             class="admin-avatar">
-
-                    {% else %}
-
-                        <div class="admin-avatar default-avatar">
-                            <i class="fa-solid fa-user-shield"></i>
-                        </div>
-
-                    {% endif %}
-
-                    <div class="admin-details">
-
-                        <span class="admin-name">
-                            {{ admin_name }}
-                        </span>
-
-                        <small>Administrator</small>
-
-                    </div>
-
-                </div>
-
-            </div>
-
-        </nav>
-
-        <!-- STATISTICS -->
-
-        <div class="row g-4">
-
-            <div class="col-12 col-sm-6 col-xl-3">
-                <div class="dashboard-card">
-
-                    <div class="card-icon">
+                <div class="stat-top">
+                    <div class="stat-icon icon-users">
                         <i class="fa-solid fa-users"></i>
                     </div>
+                    <i class="fa-solid fa-ellipsis text-muted"></i>
+                </div>
 
-                    <h3>{{ total_users|default:0 }}</h3>
-                    <p>Total Users</p>
+                <div class="stat-label">TOTAL USERS</div>
+                <h3 class="stat-value">{{ total_users|default:0 }}</h3>
+
+                <div class="stat-footer">
+                    <i class="fa-solid fa-circle-check"></i>
+                    Registered customers
+                </div>
+
+            </div>
+        </div>
+
+        <!-- Drivers -->
+
+        <div class="col-12 col-sm-6 col-xl-3">
+            <div class="stat-card">
+
+                <div class="stat-top">
+                    <div class="stat-icon icon-drivers">
+                        <i class="fa-solid fa-id-card"></i>
+                    </div>
+                    <i class="fa-solid fa-ellipsis text-muted"></i>
+                </div>
+
+                <div class="stat-label">TOTAL DRIVERS</div>
+                <h3 class="stat-value">{{ total_drivers|default:0 }}</h3>
+
+                <div class="stat-footer">
+                    <i class="fa-solid fa-circle-check"></i>
+                    Registered drivers
+                </div>
+
+            </div>
+        </div>
+
+        <!-- Bookings -->
+
+        <div class="col-12 col-sm-6 col-xl-3">
+            <div class="stat-card">
+
+                <div class="stat-top">
+                    <div class="stat-icon icon-bookings">
+                        <i class="fa-solid fa-calendar-check"></i>
+                    </div>
+                    <i class="fa-solid fa-ellipsis text-muted"></i>
+                </div>
+
+                <div class="stat-label">TOTAL BOOKINGS</div>
+                <h3 class="stat-value">0</h3>
+
+                <div class="stat-footer">
+                    <i class="fa-regular fa-clock"></i>
+                    Booking overview coming soon
+                </div>
+
+            </div>
+        </div>
+
+        <!-- Revenue -->
+
+        <div class="col-12 col-sm-6 col-xl-3">
+            <div class="stat-card">
+
+                <div class="stat-top">
+                    <div class="stat-icon icon-revenue">
+                        <i class="fa-solid fa-indian-rupee-sign"></i>
+                    </div>
+                    <i class="fa-solid fa-ellipsis text-muted"></i>
+                </div>
+
+                <div class="stat-label">TOTAL REVENUE</div>
+                <h3 class="stat-value">₹0</h3>
+
+                <div class="stat-footer">
+                    <i class="fa-solid fa-circle-info"></i>
+                    Revenue tracking coming soon
+                </div>
+
+            </div>
+        </div>
+
+    </div>
+
+
+    <!-- Management Overview -->
+
+    <div class="section-heading">
+        <div>
+            <h5>Management Overview</h5>
+            <p>Monitor your system and access important sections</p>
+        </div>
+    </div>
+
+    <div class="row g-4">
+
+        <!-- System Status -->
+
+        <div class="col-12 col-lg-6">
+
+            <div class="content-panel">
+
+                <div class="panel-heading">
+                    <div class="panel-icon">
+                        <i class="fa-solid fa-server"></i>
+                    </div>
+
+                    <div>
+                        <h6>System Status</h6>
+                        <small>Current platform functionality</small>
+                    </div>
+                </div>
+
+                <div class="system-status">
+
+                    <div class="status-row">
+                        <div class="status-left">
+                            <span class="status-indicator active"></span>
+                            <span class="status-name">Admin Authentication</span>
+                        </div>
+                        <span class="status-label active">Active</span>
+                    </div>
+
+                    <div class="status-row">
+                        <div class="status-left">
+                            <span class="status-indicator active"></span>
+                            <span class="status-name">Driver Management</span>
+                        </div>
+                        <span class="status-label active">Available</span>
+                    </div>
+
+                    <div class="status-row">
+                        <div class="status-left">
+                            <span class="status-indicator active"></span>
+                            <span class="status-name">User Management</span>
+                        </div>
+                        <span class="status-label active">Available</span>
+                    </div>
+
+                    <div class="status-row">
+                        <div class="status-left">
+                            <span class="status-indicator pending"></span>
+                            <span class="status-name">Booking Management</span>
+                        </div>
+                        <span class="status-label pending">In Progress</span>
+                    </div>
 
                 </div>
+
             </div>
 
-            <div class="col-12 col-sm-6 col-xl-3">
-                <div class="dashboard-card">
+        </div>
 
-                    <div class="card-icon">
+
+        <!-- Quick Actions -->
+
+        <div class="col-12 col-lg-6">
+
+            <div class="content-panel">
+
+                <div class="panel-heading">
+                    <div class="panel-icon">
+                        <i class="fa-solid fa-bolt"></i>
+                    </div>
+
+                    <div>
+                        <h6>Quick Actions</h6>
+                        <small>Quick access to management sections</small>
+                    </div>
+                </div>
+
+                <a href="{% url 'drivers' %}" class="quick-action">
+
+                    <div class="action-icon">
                         <i class="fa-solid fa-id-card"></i>
                     </div>
 
-                    <h3>{{ total_drivers|default:0 }}</h3>
-                    <p>Total Drivers</p>
-
-                </div>
-            </div>
-
-            <div class="col-12 col-sm-6 col-xl-3">
-                <div class="dashboard-card">
-
-                    <div class="card-icon">
-                        <i class="fa-solid fa-calendar-check"></i>
+                    <div class="action-details">
+                        <strong>Manage Drivers</strong>
+                        <small>View and manage registered drivers</small>
                     </div>
 
-                    <h3>0</h3>
-                    <p>Total Bookings</p>
+                    <i class="fa-solid fa-chevron-right action-arrow"></i>
 
-                    <small class="stat-note text-warning">
-                        <i class="fa-regular fa-clock me-1"></i>
-                        Coming soon
-                    </small>
+                </a>
 
-                </div>
-            </div>
+                <a href="{% url 'user_list' %}" class="quick-action">
 
-            <div class="col-12 col-sm-6 col-xl-3">
-                <div class="dashboard-card">
-
-                    <div class="card-icon">
-                        <i class="fa-solid fa-indian-rupee-sign"></i>
+                    <div class="action-icon">
+                        <i class="fa-solid fa-users"></i>
                     </div>
 
-                    <h3>₹0</h3>
-                    <p>Total Revenue</p>
-
-                    <small class="stat-note text-secondary">
-                        Not available yet
-                    </small>
-
-                </div>
-            </div>
-
-        </div>
-
-        <!-- WELCOME PANEL -->
-
-        <div class="welcome-panel">
-
-            <h4>
-                <i class="fa-solid fa-hand-sparkles me-2"></i>
-                Welcome, {{ admin_name }}!
-            </h4>
-
-            <p class="mb-2">
-                Welcome to your TaxiBook administration dashboard.
-                Manage drivers and customers from one central place.
-            </p>
-
-            <p class="mb-0">
-                <i class="fa-regular fa-envelope me-2"></i>
-                Admin email:
-                {{ admin_email|default:"Not provided" }}
-            </p>
-
-        </div>
-
-        <!-- QUICK OVERVIEW -->
-
-        <h4 class="section-title">Quick Overview</h4>
-
-        <div class="row g-4">
-
-            <div class="col-12 col-lg-6">
-
-                <div class="dashboard-card">
-
-                    <h5 class="mb-4">
-                        <i class="fa-solid fa-server me-2"
-                           style="color: var(--taxi-gold);"></i>
-                        System Status
-                    </h5>
-
-                    <div class="status-item">
-                        <i class="fa-solid fa-circle-check text-success"></i>
-                        <span>Admin authentication is active.</span>
+                    <div class="action-details">
+                        <strong>Manage Users</strong>
+                        <small>View and manage customer accounts</small>
                     </div>
 
-                    <div class="status-item">
-                        <i class="fa-solid fa-circle-check text-success"></i>
-                        <span>Driver management is available.</span>
+                    <i class="fa-solid fa-chevron-right action-arrow"></i>
+
+                </a>
+
+                <a href="{% url 'admin_taxi_list' %}" class="quick-action">
+
+                    <div class="action-icon">
+                        <i class="fa-solid fa-taxi"></i>
                     </div>
 
-                    <div class="status-item">
-                        <i class="fa-solid fa-circle-check text-success"></i>
-                        <span>User management is available.</span>
+                    <div class="action-details">
+                        <strong>Manage Taxis</strong>
+                        <small>View and manage your vehicle fleet</small>
                     </div>
 
-                    <div class="status-item">
-                        <i class="fa-solid fa-clock text-warning"></i>
-                        <span>Booking management is under development.</span>
+                    <i class="fa-solid fa-chevron-right action-arrow"></i>
+
+                </a>
+
+                <a href="{% url 'admin_add_taxi' %}" class="quick-action">
+
+                    <div class="action-icon">
+                        <i class="fa-solid fa-plus"></i>
                     </div>
 
-                </div>
-
-            </div>
-
-            <div class="col-12 col-lg-6">
-
-                <div class="dashboard-card">
-
-                    <h5 class="mb-4">
-                        <i class="fa-solid fa-bolt me-2"
-                           style="color: var(--taxi-gold);"></i>
-                        Quick Actions
-                    </h5>
-
-                    <div class="d-flex flex-wrap gap-3">
-
-                        <a href="{% url 'drivers' %}" class="btn-gold">
-                            <i class="fa-solid fa-id-card me-2"></i>
-                            Manage Drivers
-                        </a>
-
-                        <a href="{% url 'user_list' %}" class="btn-gold">
-                            <i class="fa-solid fa-users me-2"></i>
-                            Manage Users
-                        </a>
-
+                    <div class="action-details">
+                        <strong>Add New Taxi</strong>
+                        <small>Register a new vehicle in your fleet</small>
                     </div>
 
-                </div>
+                    <i class="fa-solid fa-chevron-right action-arrow"></i>
+
+                </a>
 
             </div>
 
         </div>
 
-    </main>
+    </div>
 
-    <!-- MOBILE SIDEBAR JAVASCRIPT -->
-
-    <script>
-
-        const menuToggle = document.getElementById('menuToggle');
-        const adminSidebar = document.getElementById('adminSidebar');
-        const sidebarOverlay = document.getElementById('sidebarOverlay');
-
-        function openSidebar() {
-
-            adminSidebar.classList.add('show');
-            sidebarOverlay.classList.add('show');
-
-            menuToggle.setAttribute('aria-expanded', 'true');
-
-            menuToggle.innerHTML =
-                '<i class="fa-solid fa-xmark"></i>';
-
-        }
-
-        function closeSidebar() {
-
-            adminSidebar.classList.remove('show');
-            sidebarOverlay.classList.remove('show');
-
-            menuToggle.setAttribute('aria-expanded', 'false');
-
-            menuToggle.innerHTML =
-                '<i class="fa-solid fa-bars"></i>';
-
-        }
-
-        menuToggle.addEventListener('click', function () {
-
-            if (adminSidebar.classList.contains('show')) {
-                closeSidebar();
-            } else {
-                openSidebar();
-            }
-
-        });
-
-        sidebarOverlay.addEventListener('click', closeSidebar);
-
-        adminSidebar.querySelectorAll('a').forEach(function (link) {
-
-            link.addEventListener('click', function () {
-
-                if (window.innerWidth <= 768) {
-                    closeSidebar();
-                }
-
-            });
-
-        });
-
-        window.addEventListener('resize', function () {
-
-            if (window.innerWidth > 768) {
-                closeSidebar();
-            }
-
-        });
-
-        document.addEventListener('keydown', function (event) {
-
-            if (event.key === 'Escape') {
-                closeSidebar();
-            }
-        });
-
-    </script>
-
-</body>
-</html>
+</div>
+{% endblock %}

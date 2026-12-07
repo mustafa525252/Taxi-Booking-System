@@ -1,341 +1,731 @@
+
+{% extends 'core/base.html' %}
 {% load static %}
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>User Management | Taxi Booking System</title>
-    <!-- Bootstrap CSS -->
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-    <!-- Font Awesome -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
-    <style>
-        body {
-            background: #f5f6f8;
-            color: #252525;
-            font-family: Arial, sans-serif;
-        }
 
-        .main-content {
-            padding: 35px;
-        }
+{% block title %}User Management | TaxiBook{% endblock %}
 
-        .page-title {
-            font-weight: 700;
-            color: #202020;
-        }
+{% block page_heading %}User Management{% endblock %}
 
+{% block page_subtitle %}
+Manage all registered customers.
+{% endblock %}
+
+
+{% block extra_css %}
+<style>
+    :root {
+        --gold: #a47d36;
+        --gold-light: #f7f0e2;
+        --dark: #252525;
+        --muted: #858585;
+        --border: #eae7e0;
+    }
+
+    /* PAGE HEADER */
+
+    .page-title {
+        font-weight: 700;
+        color: #202020;
+    }
+
+    .page-subtitle {
+        color: var(--muted);
+        font-size: 13px;
+    }
+
+    .eyebrow {
+        color: var(--gold);
+        font-size: 10px;
+        font-weight: 700;
+        letter-spacing: 1.6px;
+    }
+
+    /* BUTTONS */
+
+    .btn-custom {
+        padding: 11px 17px;
+        border-radius: 9px;
+        font-size: 13px;
+        font-weight: 600;
+        transition: .2s;
+        text-decoration: none;
+    }
+
+    .btn-dark-custom {
+        background: var(--dark);
+        color: white;
+        border: 1px solid var(--dark);
+    }
+
+    .btn-dark-custom:hover {
+        background: var(--gold);
+        border-color: var(--gold);
+        color: white;
+    }
+
+    /* STATISTICS */
+
+    .stat-card {
+        background: #fff;
+        border-radius: 14px;
+        padding: 22px;
+        border: 1px solid var(--border);
+        box-shadow: 0 4px 18px rgba(0, 0, 0, .025);
+        transition: .2s;
+    }
+
+    .stat-card:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 8px 20px rgba(0, 0, 0, .045);
+    }
+
+    .stat-icon {
+        width: 48px;
+        height: 48px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: var(--gold-light);
+        color: var(--gold);
+        border-radius: 12px;
+        font-size: 19px;
+        flex-shrink: 0;
+    }
+
+    .stat-label {
+        color: var(--muted);
+        font-size: 12px;
+    }
+
+    .stat-value {
+        color: var(--dark);
+        font-size: 28px;
+        font-weight: 750;
+    }
+
+    /* USER LISTING CARD */
+
+    .user-card {
+        background: #fff;
+        border: 1px solid var(--border);
+        border-radius: 15px;
+        padding: 25px;
+        box-shadow: 0 4px 18px rgba(0, 0, 0, .035);
+    }
+
+    .section-title {
+        font-size: 17px;
+        font-weight: 700;
+        color: var(--dark);
+    }
+
+    .section-subtitle {
+        color: var(--muted);
+        font-size: 12px;
+    }
+
+    /* SEARCH */
+
+    .search-box {
+        width: 320px;
+        max-width: 100%;
+    }
+
+    .search-box .input-group {
+        border: 1px solid #e5e2dc;
+        border-radius: 9px;
+        overflow: hidden;
+    }
+
+    .search-box .input-group-text {
+        background: white;
+        border: none;
+        color: #999;
+        padding-left: 14px;
+    }
+
+    .search-box .form-control {
+        border: none;
+        box-shadow: none;
+        font-size: 13px;
+        padding: 12px 8px;
+    }
+
+    /* TABLE */
+
+    .table-responsive {
+        border: 1px solid #eeece7;
+        border-radius: 12px;
+    }
+
+    .user-table {
+        margin-bottom: 0;
+        min-width: 750px;
+    }
+
+    .user-table thead th {
+        background: #faf9f6;
+        color: #858078;
+        font-size: 10px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: .7px;
+        padding: 16px 12px;
+        white-space: nowrap;
+        border-bottom: 1px solid var(--border);
+    }
+
+    .user-table tbody td {
+        padding: 16px 12px;
+        vertical-align: middle;
+        font-size: 13px;
+        border-bottom: 1px solid #f1efeb;
+    }
+
+    .user-table tbody tr:last-child td {
+        border-bottom: none;
+    }
+
+    .user-table tbody tr:hover {
+        background: #fcfbf8;
+    }
+
+    /* CUSTOMER DETAILS */
+
+    .customer-info {
+        display: flex;
+        align-items: center;
+        gap: 11px;
+        min-width: 170px;
+    }
+
+    .customer-avatar {
+        width: 42px;
+        height: 42px;
+        min-width: 42px;
+        background: #f8f2e7;
+        color: #a9802e;
+        border: 1px solid #eadbb9;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: bold;
+        font-size: 14px;
+    }
+
+    .customer-name {
+        color: #292929;
+        font-size: 13px;
+        font-weight: 700;
+    }
+
+    .customer-label {
+        color: #999;
+        font-size: 10px;
+        margin-top: 3px;
+    }
+
+    .email-text,
+    .mobile-text,
+    .date-text {
+        color: #626262;
+        white-space: nowrap;
+    }
+
+    /* ACTION BUTTONS */
+
+    .action-group {
+        display: flex;
+        align-items: center;
+        gap: 7px;
+    }
+
+    .btn-action {
+        width: 34px;
+        height: 34px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 8px;
+        font-size: 12px;
+        text-decoration: none;
+        transition: .2s;
+    }
+
+    .btn-view {
+        background: var(--gold-light);
+        color: var(--gold);
+        border: 1px solid transparent;
+    }
+
+    .btn-view:hover {
+        background: var(--gold);
+        color: white;
+    }
+
+    .btn-edit {
+        background: #edf3ff;
+        color: #4774b8;
+        border: 1px solid transparent;
+    }
+
+    .btn-edit:hover {
+        background: #4774b8;
+        color: white;
+    }
+
+    .btn-delete {
+        background: #fff1f1;
+        color: #d45b5b;
+        border: 1px solid transparent;
+    }
+
+    .btn-delete:hover {
+        background: #d45b5b;
+        color: white;
+    }
+
+    /* EMPTY STATES */
+
+    .empty-state {
+        padding: 50px 15px !important;
+        text-align: center;
+    }
+
+    .empty-icon {
+        width: 65px;
+        height: 65px;
+        margin: 0 auto 16px;
+        border-radius: 18px;
+        background: #f6f4ef;
+        color: #b1a68e;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 24px;
+    }
+
+    .empty-state h6 {
+        color: #303030;
+    }
+
+    .empty-state p {
+        color: #888;
+        font-size: 13px;
+    }
+
+    /* FOOTER */
+
+    .table-footer {
+        padding-top: 17px;
+        color: #999;
+        font-size: 11px;
+    }
+
+    /* RESPONSIVE */
+
+    @media (max-width: 768px) {
         .user-card {
-            background: #fff;
-            border: 1px solid #e9e9e9;
-            border-radius: 14px;
-            padding: 24px;
-            box-shadow: 0 4px 18px rgba(0, 0, 0, .04);
-        }
-
-        .stat-card {
-            background: #fff;
-            border-radius: 12px;
-            padding: 20px;
-            border: 1px solid #eee;
-        }
-
-        .stat-icon {
-            width: 45px;
-            height: 45px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            background: #f4ead5;
-            color: #9b752f;
-            border-radius: 12px;
-            font-size: 19px;
-            flex-shrink: 0;
-        }
-
-        .table th {
-            color: #777;
-            font-size: 12px;
-            text-transform: uppercase;
-            letter-spacing: .5px;
-            padding: 16px 12px;
-            white-space: nowrap;
-        }
-
-        .table td {
-            padding: 17px 12px;
-            vertical-align: middle;
-        }
-
-        .customer-avatar {
-            width: 38px;
-            height: 38px;
-            min-width: 38px;
-            background: #eee8dc;
-            color: #80652f;
-            border-radius: 50%;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-weight: bold;
-        }
-
-        .btn-edit {
-            background: #f4ead5;
-            color: #856323;
-            border: none;
-        }
-
-        .btn-edit:hover {
-            background: #ead9b7;
-            color: #684c18;
+            padding: 17px;
         }
 
         .search-box {
-            max-width: 320px;
+            max-width: 100%;
+            width: 100%;
         }
 
-        .empty-state {
-            padding: 45px 15px !important;
+        .header-actions {
+            width: 100%;
         }
 
-        .empty-state i {
-            color: #b5b5b5;
+        .header-actions a {
+            width: 100%;
+            text-align: center;
+        }
+    }
+
+    @media (max-width: 480px) {
+        .stat-card {
+            padding: 17px;
         }
 
-        @media (max-width: 768px) {
-            .main-content {
-                padding: 18px;
-            }
-
-            .user-card {
-                padding: 15px;
-            }
-
-            .search-box {
-                max-width: 100%;
-                width: 100%;
-            }
+        .user-card {
+            padding: 14px;
         }
-    </style>
-</head>
-<body>
-<div class="main-content">
-    <!-- Page Header -->
-    <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
-        <div>
-            <h2 class="page-title mb-1">User Management</h2>
-            <p class="text-muted mb-0">
-                Manage all registered customers.
-            </p>
-        </div>
-        <a href="{% url 'dashboard' %}" class="btn btn-dark">
-            <i class="fa-solid fa-arrow-left me-2"></i>
-            Dashboard
-        </a>
-    </div>
-    <!-- Total Users Card -->
-    <div class="stat-card mb-4 d-flex align-items-center gap-3">
-        <div class="stat-icon">
-            <i class="fa-solid fa-users"></i>
-        </div>
-        <div>
-            <p class="text-muted mb-1">Total Registered Users</p>
-            <h3 class="fw-bold mb-0">{{ total_users }}</h3>
-        </div>
-    </div>
-    <!-- User Listing Card -->
-    <div class="user-card">
-        <!-- Table Header and Search -->
-        
+    }
+</style>
+{% endblock %}
+
+
+{% block content %}
+
+<!-- PAGE HEADER -->
+
 <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
 
     <div>
-        <h5 class="fw-bold mb-1">All Customers</h5>
-        <small class="text-muted">
-            Customer account directory
-        </small>
+        <div class="eyebrow mb-2">MANAGEMENT / CUSTOMERS</div>
+
+        <h2 class="page-title mb-1">
+            User Management
+        </h2>
+
+        <p class="page-subtitle mb-0">
+            Manage all registered customers.
+        </p>
     </div>
 
-    <div class="d-flex align-items-center flex-wrap gap-2">
+    <div class="header-actions">
+        <a href="{% url 'add_customer' %}"
+           class="btn-custom btn-dark-custom">
 
-        <!-- Search -->
-        <div class="search-box">
-            <div class="input-group">
-                <span class="input-group-text bg-white">
-                    <i class="fa-solid fa-magnifying-glass text-muted"></i>
-                </span>
-
-                <input
-                    type="text"
-                    id="userSearch"
-                    class="form-control"
-                    placeholder="Search by name or email..."
-                    autocomplete="off"
-                >
-            </div>
-        </div>
-
-        <!-- Add Customer -->
-        <a href="{% url 'add_customer' %}" class="btn btn-dark">
             <i class="fa-solid fa-user-plus me-2"></i>
             Add Customer
+
         </a>
-
     </div>
 
 </div>
 
-        <!-- Bootstrap Responsive Table -->
-        <div class="table-responsive">
-            <table class="table table-hover align-middle mb-0" id="userTable">
-                <thead>
-                    <tr>
-                        <th>Customer</th>
-                        <th>Email</th>
-                        <th>Mobile</th>
-                        <th>Registered On</th>
-                        <th>Actions</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    {% for customer in customers %}
-                    <tr>
-                        <!-- Customer Name -->
-                        <td>
-                            <div class="d-flex align-items-center gap-2">
-                                <div class="customer-avatar">
-                                    {{ customer.full_name|first|upper }}
-                                </div>
-                                <strong>{{ customer.full_name }}</strong>
-                            </div>
-                        </td>
-                        <!-- Email -->
-                        <td>
-                            {{ customer.user.email }}
-                        </td>
 
-                        <!-- Mobile -->
-                        <td>
-                            {{ customer.mobile }}
-                        </td>
+<!-- TOTAL USERS STATISTICS -->
 
-                        <!-- Registration Date -->
-                        <td>
-                            {{ customer.created_at|date:"d M Y" }}
-                        </td>
+<div class="row g-3 mb-4">
 
-                        <!-- Actions -->
-                        <td>
-                            <!-- #view Profile Button -->
-                            <a
-                                href="{% url 'user_detail' customer.id %}"
-                                class="btn btn-sm btn-edit"
-                                title="View Profile"
-                                aria-label="View {{ customer.full_name }} profile"
-                            >
-                                <i class="fa-solid fa-eye"></i>
-                            </a>
-                            <!-- Edit User -->
-                            <a
-                                href=""
-                                class="btn btn-sm btn-primary"
-                                title="Edit User"
-                                aria-label="Edit {{ customer.full_name }}"
-                            >
-                                <i class="fa-solid fa-edit"></i>
-                            </a>
-                            <!-- Delete User -->
-                            <a
-                                href=""
-                                class="btn btn-sm btn-danger"
-                                title="Delete User"
-                                aria-label="Delete {{ customer.full_name }}"
-                                onclick="return confirm('Are you sure you want to delete this user?');"
-                            >
-                                <i class="fa-solid fa-trash"></i>
-                            </a>
+    <div class="col-12 col-sm-6 col-lg-4">
 
-                        </td>
-                    </tr>
-                    {% empty %}
-                    <tr id="emptyRow">
-                        <td colspan="5" class="text-center empty-state">
-                            <i class="fa-solid fa-users fa-2x mb-3"></i>
-                            <h6 class="fw-bold">
-                                No customers registered yet
-                            </h6>
-                            <p class="text-muted mb-0">
-                                Registered customers will appear here.
-                            </p>
-                        </td>
-                    </tr>
-                    {% endfor %}
-                    <!-- Search No Results Message -->
-                    {% if customers %}
-                    <tr id="noResults" style="display: none;">
-                        <td colspan="5" class="text-center py-4">
-                            <i class="fa-solid fa-magnifying-glass text-muted mb-2"></i>
-                            <p class="fw-semibold mb-1">No matching customers found</p>
-                            <small class="text-muted">
-                                Try searching with another name or email.
-                            </small>
-                        </td>
-                    </tr>
-                    {% endif %}
-                </tbody>
-            </table>
+        <div class="stat-card d-flex align-items-center gap-3">
+
+            <div class="stat-icon">
+                <i class="fa-solid fa-users"></i>
+            </div>
+
+            <div>
+                <p class="stat-label mb-1">
+                    Total Registered Users
+                </p>
+
+                <h3 class="stat-value mb-0">
+                    {{ total_users|default:0 }}
+                </h3>
+            </div>
+
         </div>
+
     </div>
 
 </div>
 
-<!-- Search Functionality -->
+
+<!-- USER LISTING -->
+
+<div class="user-card">
+
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
+
+        <div>
+            <h5 class="section-title mb-1">
+                All Customers
+            </h5>
+
+            <p class="section-subtitle mb-0">
+                Customer account directory
+            </p>
+        </div>
+
+
+        <!-- SEARCH AND ADD CUSTOMER -->
+
+        <div class="d-flex align-items-center flex-wrap gap-2">
+
+            <div class="search-box">
+
+                <div class="input-group">
+
+                    <span class="input-group-text">
+                        <i class="fa-solid fa-magnifying-glass"></i>
+                    </span>
+
+                    <input
+                        type="text"
+                        id="userSearch"
+                        class="form-control"
+                        placeholder="Search by name or email..."
+                        autocomplete="off"
+                    >
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- CUSTOMER TABLE -->
+
+    <div class="table-responsive">
+
+        <table class="table table-hover align-middle user-table"
+               id="userTable">
+
+            <thead>
+
+                <tr>
+                    <th>Customer</th>
+                    <th>Email</th>
+                    <th>Mobile</th>
+                    <th>Registered On</th>
+                    <th>Actions</th>
+                </tr>
+
+            </thead>
+
+
+            <tbody>
+
+                {% for customer in customers %}
+
+                <tr>
+
+                    <!-- CUSTOMER -->
+
+                    <td>
+
+                        <div class="customer-info">
+
+                            <div class="customer-avatar">
+                                {{ customer.full_name|first|upper }}
+                            </div>
+
+                            <div>
+                                <div class="customer-name">
+                                    {{ customer.full_name }}
+                                </div>
+
+                                <div class="customer-label">
+                                    Customer ID #{{ customer.id }}
+                                </div>
+                            </div>
+
+                        </div>
+
+                    </td>
+
+
+                    <!-- EMAIL -->
+
+                    <td>
+                        <span class="email-text">
+                            {{ customer.user.email|default:"Not provided" }}
+                        </span>
+                    </td>
+
+
+                    <!-- MOBILE -->
+
+                    <td>
+                        <span class="mobile-text">
+                            {{ customer.mobile }}
+                        </span>
+                    </td>
+
+
+                    <!-- REGISTRATION DATE -->
+
+                    <td>
+
+                        <span class="date-text">
+                            <i class="fa-regular fa-calendar me-1"></i>
+                            {{ customer.created_at|date:"d M Y" }}
+                        </span>
+
+                    </td>
+
+
+                    <!-- ACTIONS -->
+
+                    <td>
+
+                        <div class="action-group">
+
+                            <!-- VIEW PROFILE -->
+
+                            <a href="{% url 'user_detail' customer.id %}"
+                               class="btn-action btn-view"
+                               title="View Profile"
+                               aria-label="View {{ customer.full_name }} profile">
+
+                                <i class="fa-solid fa-eye"></i>
+
+                            </a>
+
+
+                            <!-- EDIT USER -->
+
+                            <a href=""
+                               class="btn-action btn-edit"
+                               title="Edit User"
+                               aria-label="Edit {{ customer.full_name }}">
+
+                                <i class="fa-solid fa-pen-to-square"></i>
+
+                            </a>
+
+
+                            <!-- DELETE USER -->
+
+                            <a href=""
+                               class="btn-action btn-delete"
+                               title="Delete User"
+                               aria-label="Delete {{ customer.full_name }}"
+                               onclick="return confirm('Are you sure you want to delete this user?');">
+
+                                <i class="fa-solid fa-trash"></i>
+
+                            </a>
+
+                        </div>
+
+                    </td>
+
+                </tr>
+
+
+                {% empty %}
+
+                <tr id="emptyRow">
+
+                    <td colspan="5" class="empty-state">
+
+                        <div class="empty-icon">
+                            <i class="fa-solid fa-users"></i>
+                        </div>
+
+                        <h6 class="fw-bold">
+                            No customers registered yet
+                        </h6>
+
+                        <p class="mb-0">
+                            Registered customers will appear here.
+                        </p>
+
+                    </td>
+
+                </tr>
+
+                {% endfor %}
+
+
+                <!-- SEARCH NO RESULTS -->
+
+                {% if customers %}
+
+                <tr id="noResults" style="display: none;">
+
+                    <td colspan="5" class="empty-state">
+
+                        <div class="empty-icon">
+                            <i class="fa-solid fa-magnifying-glass"></i>
+                        </div>
+
+                        <h6 class="fw-bold">
+                            No matching customers found
+                        </h6>
+
+                        <p class="mb-0">
+                            Try searching with another name or email.
+                        </p>
+
+                    </td>
+
+                </tr>
+
+                {% endif %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+
+    <!-- TABLE FOOTER -->
+
+    <div class="table-footer d-flex justify-content-between flex-wrap gap-2">
+
+        <span>
+            <i class="fa-solid fa-circle-info me-1"></i>
+            Customer account directory
+        </span>
+
+        <span>
+            Total registered:
+            <strong>{{ total_users|default:0 }}</strong>
+        </span>
+
+    </div>
+
+</div>
+
+{% endblock %}
+
+
+<!-- SEARCH FUNCTIONALITY -->
+
+{% block extra_js %}
+
 <script>
-    document.addEventListener("DOMContentLoaded", function () {
+document.addEventListener("DOMContentLoaded", function () {
 
-        const searchInput = document.getElementById("userSearch");
-        const table = document.getElementById("userTable");
-        const noResults = document.getElementById("noResults");
+    const searchInput = document.getElementById("userSearch");
+    const table = document.getElementById("userTable");
+    const noResults = document.getElementById("noResults");
 
-        if (!searchInput || !table) {
-            return;
-        }
+    if (!searchInput || !table) {
+        return;
+    }
 
-        searchInput.addEventListener("input", function () {
+    searchInput.addEventListener("input", function () {
 
-            const searchValue = this.value.toLowerCase().trim();
+        const searchValue = this.value.toLowerCase().trim();
 
-            const rows = table.querySelectorAll("tbody tr:not(#noResults):not(#emptyRow)");
+        const rows = table.querySelectorAll(
+            "tbody tr:not(#noResults):not(#emptyRow)"
+        );
 
-            let visibleCount = 0;
+        let visibleCount = 0;
 
-            rows.forEach(function (row) {
+        rows.forEach(function (row) {
 
-                const customerName = row.cells[0]?.innerText.toLowerCase() || "";
-                const customerEmail = row.cells[1]?.innerText.toLowerCase() || "";
+            const customerName =
+                row.cells[0]?.innerText.toLowerCase() || "";
 
-                const matches =
-                    customerName.includes(searchValue) ||
-                    customerEmail.includes(searchValue);
+            const customerEmail =
+                row.cells[1]?.innerText.toLowerCase() || "";
 
-                row.style.display = matches ? "" : "none";
+            const matches =
+                customerName.includes(searchValue) ||
+                customerEmail.includes(searchValue);
 
-                if (matches) {
-                    visibleCount++;
-                }
+            row.style.display = matches ? "" : "none";
 
-            });
-
-            if (noResults) {
-                noResults.style.display =
-                    visibleCount === 0 ? "" : "none";
+            if (matches) {
+                visibleCount++;
             }
 
         });
 
+        if (noResults) {
+            noResults.style.display =
+                visibleCount === 0 ? "" : "none";
+        }
+
     });
+
+});
 </script>
 
-</body>
-</html>
+{% endblock %}
